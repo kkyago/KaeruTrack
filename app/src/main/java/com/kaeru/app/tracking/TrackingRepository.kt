@@ -3,8 +3,6 @@ package com.kaeru.app.tracking
 import android.content.Context
 import android.util.Log
 import com.kaeru.app.R
-import com.kaeru.app.data.scraper.LinketrackWebViewScraper
-import com.kaeru.app.data.scraper.LoggiScraper
 import com.kaeru.app.tracking.utils.TrackingCarrier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -61,8 +59,8 @@ class TrackingRepository(private val context: Context) {
         }
 
         val result = when (carrier) {
-            context.getString(R.string.carrier_correios) -> trackViaLinketrackWebView(cleanCode)
-            context.getString(R.string.carrier_loggi) -> trackViaLoggi(cleanCode)
+            context.getString(R.string.carrier_correios) -> trackViaFourTracking(cleanCode)
+            context.getString(R.string.carrier_loggi) -> trackViaFourTracking(cleanCode)
             context.getString(R.string.carrier_shopee_xpress) -> trackViaSpx(cleanCode)
             context.getString(R.string.carrier_cainiao) -> trackCainiaoFree(cleanCode)
             context.getString(R.string.carrier_anjun) -> trackViaAnjun(cleanCode)
@@ -73,13 +71,13 @@ class TrackingRepository(private val context: Context) {
             else -> {
                 val carrier = TrackingCarrier.fromCode(cleanCode)
                 return when (carrier) {
-                    TrackingCarrier.LOGGI -> trackViaLoggi(cleanCode)
+                    TrackingCarrier.LOGGI -> trackViaFourTracking(cleanCode)
                     TrackingCarrier.CAINIAO -> trackCainiaoFree(cleanCode)
                     TrackingCarrier.MELHOR_ENVIO -> trackMelhorRastreioFree(cleanCode)
                     TrackingCarrier.ANJUN -> trackViaAnjun(cleanCode)
                     TrackingCarrier.SHOPEE -> trackViaSpx(cleanCode)
                     TrackingCarrier.TOTAL_EXPRESS -> trackViaTotalExpress(cleanCode)
-                    TrackingCarrier.CORREIOS -> trackViaLinketrackWebView(cleanCode)
+                    TrackingCarrier.CORREIOS -> trackViaFourTracking(cleanCode)
                     TrackingCarrier.JT_EXPRESS -> trackViaJTExpress(cleanCode, cpf)
                     TrackingCarrier.MAGALOG -> trackViaMagalog(cleanCode, cpf)
                     TrackingCarrier.UNKNOWN -> null
@@ -290,109 +288,9 @@ class TrackingRepository(private val context: Context) {
         }
     }
 
-    private suspend fun trackViaLinketrackWebView(code: String): TrackingResponse? {
+    private suspend fun trackViaFourTracking(code: String): TrackingResponse? {
         val cleanCode = code.substringBefore("|").trim()
-        val scraper = LinketrackWebViewScraper(context)
-        val html = scraper.fetchHtml(cleanCode)
-        if (html.isNullOrBlank()) {
-            return null
-        }
-        return LinketrackParser.parseHtml(html, cleanCode)
-    }
-
-    private suspend fun trackViaLoggi(code: String): TrackingResponse? {
-        val scraper = LoggiScraper(context)
-        val html = scraper.fetchHtml(code)
-        if (html.isNullOrBlank()) return null
-
-        val maxLogSize = 3000
-        for (i in 0..html.length / maxLogSize) {
-            val start = i * maxLogSize
-            var end = (i + 1) * maxLogSize
-            end = if (end > html.length) html.length else end
-            Log.d("LOGGI_HTML_COMPLETO", html.substring(start, end))
-        }
-
-        return parseLoggiHtml(html, code)
-    }
-
-    private fun parseLoggiHtml(html: String, code: String): TrackingResponse? {
-        val events = mutableListOf<TrackingEvent>()
-        try {
-            var startIndex = html.indexOf("""\"history\":""")
-            if (startIndex == -1) {
-                startIndex = html.indexOf(""""history":""")
-            }
-
-            if (startIndex == -1) {
-                Log.e("LOGGI_DEBUG", "❌ Não achou a palavra history no HTML.")
-                return null
-            }
-
-            val startBracket = html.indexOf('[', startIndex)
-            if (startBracket == -1) {
-                Log.e("LOGGI_DEBUG", "❌ Achou history, mas não achou a lista.")
-                return null
-            }
-
-            var bracketCount = 0
-            var endBracket = -1
-
-            for (i in startBracket until html.length) {
-                if (html[i] == '[') bracketCount++
-                else if (html[i] == ']') {
-                    bracketCount--
-                    if (bracketCount == 0) {
-                        endBracket = i
-                        break
-                    }
-                }
-            }
-
-            if (endBracket == -1) {
-                Log.e("LOGGI_DEBUG", "❌ Não conseguiu achar o fechamento do JSON.")
-                return null
-            }
-
-            val rawJsonArray = html.substring(startBracket, endBracket + 1)
-            val cleanJsonArray = rawJsonArray.replace("\\\"", "\"")
-
-            Log.d("LOGGI_DEBUG", "✅ JSON Limpo e Extraído: $cleanJsonArray")
-
-            val jsonElements = org.json.JSONArray(cleanJsonArray)
-
-            for (i in 0 until jsonElements.length()) {
-                val item = jsonElements.getJSONObject(i)
-
-                val rawDate = item.optString("date", "")
-                var title = item.optString("title", "Atualização")
-                if (title == "null") title = "Atualização"
-
-                var desc = item.optString("description", "Loggi")
-                if (desc == "null" || desc.isBlank()) desc = "Loggi"
-
-                events.add(
-                    TrackingEvent(
-                        status = title.trim(),
-                        date = rawDate.trim(),
-                        time = "",
-                        location = desc.replace("-", "").trim(),
-                        subStatus = null
-                    )
-                )
-            }
-        } catch (e: Exception) {
-            Log.e("LOGGI_DEBUG", "❌ Erro ao processar JSON: ${e.message}")
-            e.printStackTrace()
-        }
-
-        if (events.isEmpty()) {
-            Log.w("LOGGI_DEBUG", "⚠️ A lista de eventos ficou vazia.")
-            return null
-        }
-
-        Log.d("LOGGI_DEBUG", "🎉 Sucesso! Enviando ${events.size} eventos para a tela.")
-        return TrackingResponse(tracking_code = code, events = events)
+        return FourTrackingClient.track(cleanCode)
     }
 
     private suspend fun trackViaAnjun(code: String): TrackingResponse? {
@@ -470,26 +368,32 @@ class TrackingRepository(private val context: Context) {
                 val req = Request.Builder()
                     .url("https://melhor-rastreio-api.melhorrastreio.com.br/graphql").post(body)
                     .header("User-Agent", "Mozilla/5.0").build()
-                val res = client.newCall(req).execute()
-                val bodyString = res.body?.string() ?: return@withContext null
+                val bodyString = client.newCall(req).execute().use { it.body?.string() }
+                    ?: return@withContext null
                 val data = jsonParser.decodeFromString<MelhorEnvioResponse>(bodyString)
 
-                val evs = data.data?.result?.events?.map {
-                    val iso = it.createdAt ?: "";
-                    val p = if (iso.contains("T")) iso.split("T") else listOf(iso, "")
-                    val d = try {
-                        val s = p[0].split("-"); "${s[2]}/${s[1]}/${s[0]}"
-                    } catch (e: Exception) {
-                        p[0]
+                val zone = java.time.ZoneId.systemDefault()
+                val dateFormatter = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                val timeFormatter = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
+
+                // createdAt vem em UTC. Sem converter, um evento das 22:07 em Brasília
+                // aparece como 01:07 do dia seguinte.
+                val evs = data.data?.result?.events
+                    ?.mapNotNull { event ->
+                        val instant = parseIsoInstant(event.createdAt) ?: return@mapNotNull null
+                        val local = instant.atZone(zone)
+
+                        instant.toEpochMilli() to TrackingEvent(
+                            status = event.title?.trim().orEmpty(),
+                            date = local.format(dateFormatter),
+                            time = local.format(timeFormatter),
+                            location = event.fromLocation?.trim().orEmpty(),
+                            subStatus = null
+                        )
                     }
-                    TrackingEvent(
-                        status = it.title ?: "",
-                        date = d,
-                        time = p[1].take(5),
-                        location = it.fromLocation ?: "",
-                        subStatus = null
-                    )
-                }?.reversed() ?: return@withContext null
+                    ?.sortedByDescending { it.first }
+                    ?.map { it.second }
+                    ?: return@withContext null
                 return@withContext TrackingResponse(tracking_code = code, events = evs)
             } catch (e: Exception) {
                 throw e
@@ -508,28 +412,14 @@ class TrackingRepository(private val context: Context) {
                     }
                     val documentDigits = cpf.takeLast(4)
 
-                    var summaryUrl = "https://tracking-bff.mglu.io/v1/shippings/summary?grouper_code=$code&document_digits=$documentDigits"
-                    var summaryRes = client.newCall(Request.Builder().url(summaryUrl).addHeader("User-Agent", "Mozilla/5.0").addHeader("Referer", "https://rastreio.magalog.com.br/").build()).execute()
-
-                    var summaryBody = if (summaryRes.isSuccessful) summaryRes.body?.string() else null
-                    var summaries = emptyList<MagalogSummaryResponse>()
-
-                    if (!summaryBody.isNullOrBlank()) {
-                        try {
-                            summaries = jsonParser.decodeFromString<List<MagalogSummaryResponse>>(summaryBody)
-                        } catch (e: Exception) { e.printStackTrace() }
-                    }
-
+                    val summaryBase = "https://tracking-bff.mglu.io/v1/shippings/summary"
+                    var summaries = fetchMagalogSummary(
+                        "$summaryBase?grouper_code=$code&document_digits=$documentDigits"
+                    )
                     if (summaries.isEmpty()) {
-                        summaryUrl = "https://tracking-bff.mglu.io/v1/shippings/summary?invoice_number=$code&document_digits=$documentDigits"
-                        summaryRes = client.newCall(Request.Builder().url(summaryUrl).addHeader("User-Agent", "Mozilla/5.0").addHeader("Referer", "https://rastreio.magalog.com.br/").build()).execute()
-
-                        summaryBody = if (summaryRes.isSuccessful) summaryRes.body?.string() else null
-                        if (!summaryBody.isNullOrBlank()) {
-                            try {
-                                summaries = jsonParser.decodeFromString<List<MagalogSummaryResponse>>(summaryBody)
-                            } catch (e: Exception) { e.printStackTrace() }
-                        }
+                        summaries = fetchMagalogSummary(
+                            "$summaryBase?invoice_number=$code&document_digits=$documentDigits"
+                        )
                     }
 
                     targetCode = summaries.firstOrNull()?.externalCode ?: return@withContext null
@@ -546,43 +436,86 @@ class TrackingRepository(private val context: Context) {
                     .addHeader("Origin", "https://rastreio.magalog.com.br")
                     .build()
 
-                val response = client.newCall(request).execute()
-                val bodyString = response.body?.string() ?: return@withContext null
-                if (!response.isSuccessful) return@withContext null
+                val bodyString = client.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) return@use null
+                    response.body?.string()
+                } ?: return@withContext null
 
                 val rawData = jsonParser.decodeFromString<MagalogResponse>(bodyString)
                 val steps = rawData.tracking?.steps ?: return@withContext null
                 if (steps.isEmpty()) return@withContext null
 
-                val uiEvents = steps.map { step ->
-                    val rawIso = step.occurredAt ?: ""
-                    val dateParts = rawIso.split("T")
-                    val datePart = dateParts.getOrNull(0) ?: ""
-                    val timePart = dateParts.getOrNull(1)?.take(5) ?: ""
+                val zone = java.time.ZoneId.systemDefault()
+                val dateFormatter = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                val timeFormatter = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
 
-                    val formattedDate = try {
-                        val s = datePart.split("-")
-                        if (s.size == 3) "${s[2]}/${s[1]}/${s[0]}" else datePart
-                    } catch (e: Exception) {
-                        datePart
-                    }
+                // occurred_at vem em UTC (ex.: 2026-09-15T19:35:22Z). Sem converter, um
+                // evento das 22:07 em Brasília aparece como 01:07 do dia seguinte.
+                val uiEvents = steps.mapNotNull { step ->
+                    val instant = parseIsoInstant(step.occurredAt) ?: return@mapNotNull null
+                    val local = instant.atZone(zone)
 
-                    val title = step.title?.trim() ?: "Atualização"
-                    val desc = step.details?.trim()?.ifBlank { "Magalog" } ?: "Magalog"
+                    val title = step.title?.trim().takeUnless { it.isNullOrBlank() } ?: "Atualização"
+                    val desc = step.details?.trim().takeUnless { it.isNullOrBlank() } ?: "Magalog"
 
-                    TrackingEvent(
+                    instant.toEpochMilli() to TrackingEvent(
                         status = title,
-                        date = formattedDate,
-                        time = timePart,
+                        date = local.format(dateFormatter),
+                        time = local.format(timeFormatter),
                         location = desc,
                         subStatus = null
                     )
-                }.reversed()
+                }
+                    .sortedByDescending { it.first }
+                    .map { it.second }
+
+                if (uiEvents.isEmpty()) return@withContext null
 
                 return@withContext TrackingResponse(tracking_code = code, events = uiEvents)
 
             } catch (e: Exception) {
                 throw e
+            }
+        }
+    }
+
+    private fun fetchMagalogSummary(url: String): List<MagalogSummaryResponse> {
+        return try {
+            client.newCall(
+                Request.Builder()
+                    .url(url)
+                    .addHeader("User-Agent", "Mozilla/5.0")
+                    .addHeader("Referer", "https://rastreio.magalog.com.br/")
+                    .build()
+            ).execute().use { response ->
+                if (!response.isSuccessful) return emptyList()
+                val body = response.body?.string() ?: return emptyList()
+                jsonParser.decodeFromString<List<MagalogSummaryResponse>>(body)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            emptyList()
+        }
+    }
+
+    /**
+     * Datas das APIs (Magalog, Melhor Envio) vêm em ISO-8601 com offset, normalmente
+     * "Z" (UTC). Aceita também datas sem fuso, tratadas como hora local.
+     */
+    private fun parseIsoInstant(raw: String?): java.time.Instant? {
+        if (raw.isNullOrBlank()) return null
+        val zone = java.time.ZoneId.systemDefault()
+        return try {
+            java.time.OffsetDateTime.parse(raw).toInstant()
+        } catch (e: Exception) {
+            try {
+                java.time.LocalDateTime.parse(raw).atZone(zone).toInstant()
+            } catch (e2: Exception) {
+                try {
+                    java.time.LocalDate.parse(raw).atStartOfDay(zone).toInstant()
+                } catch (e3: Exception) {
+                    null
+                }
             }
         }
     }
