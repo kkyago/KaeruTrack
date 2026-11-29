@@ -160,4 +160,24 @@
     <string name="is_selected">%1$d selecionados</string>
     <string name="update_packages">Atualizar pacotes</string>
     <string name="delete_packages">Deletar pacotes</string>
+
+    <string name="settings_search_placeholder">Pesquisar configurações</string>
+    <string name="settings_search_no_results">Nenhuma configuração encontrada</string>
+    <string name="changelog_title">Novidades</string>
+    <string name="changelog_description">O que mudou em cada versão</string>
+    <string name="search_packages_hint">Pesquisar encomenda...</string>
+    <string name="settings_themes_description">Tema, cores e opções visuais</string>
+    <string name="settings_backup_description">Backup de encomendas e perfil</string>
+    <string name="app_language_description">Escolha o idioma do app</string>
+    <string name="settings_updater_description">Verificação automática de atualizações</string>
+    <string name="settings_about_description">Versão, código e licença</string>
+    <string name="new_version_available_description">Nova versão pronta para instalar</string>
+    <string name="swipe_to_delete_description">Deslize para excluir uma encomenda</string>
+    <string name="slim_nav_bar_description">Barra de navegação mais compacta</string>
+    <string name="default_open_tab_description">Aba aberta ao iniciar o app</string>
+    <string name="default_history_filter_description">Filtro padrão do histórico</string>
+    <string name="backup_action_description">Salve seus dados em um arquivo</string>
+    <string name="restore_action_description">Restaure seus dados de um arquivo</string>
+    <string name="auto_verify_description">Procure novas versões automaticamente</string>
+    <string name="check_for_updates_description">Procure no GitHub uma versão mais recente</string>
 </resources>

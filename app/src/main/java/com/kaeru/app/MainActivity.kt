@@ -340,11 +340,9 @@ fun TopAppBar(
     currentTab: AppDestinations,
     packageCount: Int,
     userAvatar: String?,
-    hasUpdate: Boolean,
     viewModel: TrackingViewModel,
     visiblePackageCodes: List<String>,
-    onAvatarClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onAvatarClick: () -> Unit
 ) {
     val selectedPackages by viewModel.selectedPackages.collectAsState()
     val isSelectionMode = selectedPackages.isNotEmpty()
@@ -438,24 +436,6 @@ fun TopAppBar(
                     actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
                 actions = {
-                    IconButton(onClick = onSettingsClick) {
-                        BadgedBox(
-                            badge = {
-                                if (hasUpdate) {
-                                    Badge(
-                                        containerColor = MaterialTheme.colorScheme.error
-                                    )
-                                }
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Settings,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-
                     if (currentTab == AppDestinations.HISTORY) {
                         if (packageCount > 0) {
                             IconButton(

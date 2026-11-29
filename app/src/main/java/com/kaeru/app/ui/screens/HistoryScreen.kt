@@ -47,6 +47,7 @@ import com.kaeru.app.tracking.utils.isDeliveredStatus
 import com.kaeru.app.tracking.utils.rememberBooleanPreference
 import com.kaeru.app.tracking.utils.rememberEnumPreference
 import com.kaeru.app.ui.components.SortHeader
+import com.kaeru.app.ui.components.SortControlsRow
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.kaeru.app.ui.components.LibrarySearchHeader
 import androidx.compose.foundation.combinedClickable
@@ -232,31 +233,22 @@ fun HistoryScreen(
                         keyboardController = keyboardController,
                         modifier = Modifier.padding(bottom = 0.dp)
                     ) {
-                        SortHeader(
-                            sortType = sortType,
-                            sortDescending = sortDescending,
-                            onSortTypeChange = { sortType = it },
-                            onSortDescendingChange = { sortDescending = it },
-                            sortTypeText = { type ->
-                                when (type) {
-                                    OrderType.DATE_ADDED -> R.string.sort_by_date_added
-                                    OrderType.ALPHABETIC -> R.string.sort_by_alphabetic
-                                    OrderType.LAST_UPDATED -> R.string.sort_by_last_updated
-                                }
-                            }
-                        )
-
-                        Spacer(Modifier.weight(1f))
-
-                        IconButton(
-                            onClick = { isSearchActive = true },
-                            modifier = Modifier.size(32.dp)
+                        SortControlsRow(
+                            modifier = Modifier.weight(1f),
+                            onSearchClick = { isSearchActive = true },
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.size(24.dp)
+                            SortHeader(
+                                sortType = sortType,
+                                sortDescending = sortDescending,
+                                onSortTypeChange = { sortType = it },
+                                onSortDescendingChange = { sortDescending = it },
+                                sortTypeText = { type ->
+                                    when (type) {
+                                        OrderType.DATE_ADDED -> R.string.sort_by_date_added
+                                        OrderType.ALPHABETIC -> R.string.sort_by_alphabetic
+                                        OrderType.LAST_UPDATED -> R.string.sort_by_last_updated
+                                    }
+                                }
                             )
                         }
                     }

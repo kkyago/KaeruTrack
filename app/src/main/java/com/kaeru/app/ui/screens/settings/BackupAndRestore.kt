@@ -21,7 +21,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kaeru.app.tracking.TrackingViewModel
@@ -83,7 +82,7 @@ fun BackupAndRestore(
                 items = listOf(
                     Material3SettingsItem(
                         title = { Text(stringResource(R.string.backup_action)) },
-                        icon = painterResource(R.drawable.ic_backup),
+                        description = { Text(stringResource(R.string.backup_action_description)) },
                         onClick = {
                             val formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmm")
                             val fileName = "Kaeru_${LocalDateTime.now().format(formatter)}.json"
@@ -92,7 +91,7 @@ fun BackupAndRestore(
                     ),
                     Material3SettingsItem(
                         title = { Text(stringResource(R.string.restore_action)) },
-                        icon = painterResource(R.drawable.ic_restore),
+                        description = { Text(stringResource(R.string.restore_action_description)) },
                         onClick = {
                             importLauncher.launch(arrayOf("application/json"))
                         }

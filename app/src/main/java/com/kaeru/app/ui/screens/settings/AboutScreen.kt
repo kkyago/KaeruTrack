@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -78,13 +77,11 @@ fun AboutScreen(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 items = listOf(
                     Material3SettingsItem(
-                        icon = painterResource(R.drawable.github),
                         title = { Text(stringResource(R.string.source_code)) },
                         description = { Text(stringResource(R.string.source_code_label)) },
                         onClick = { uriHandler.openUri("https://github.com/kkyago/KaeruTrack") }
                     ),
                     Material3SettingsItem(
-                        icon = painterResource(R.drawable.ic_info),
                         title = { Text(stringResource(R.string.license)) },
                         description = { Text(stringResource(R.string.license_label)) },
                         onClick = { uriHandler.openUri("https://github.com/kkyago/KaeruTrack/blob/master/LICENSE.md") }

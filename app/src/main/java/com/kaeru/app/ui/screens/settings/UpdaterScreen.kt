@@ -125,7 +125,7 @@ fun UpdaterScreen(
                 items = listOf(
                     Material3SettingsItem(
                         title = { Text(stringResource(R.string.auto_verify)) },
-                        icon = painterResource(R.drawable.ic_update),
+                        description = { Text(stringResource(R.string.auto_verify_description)) },
                         trailingContent = {
                             IconSwitch(
                                 checked = checkOnStartEnabled,
@@ -144,7 +144,7 @@ fun UpdaterScreen(
                 title = stringResource(R.string.check_for_updates),
                 items = listOf(
                     Material3SettingsItem(
-                        icon = painterResource(R.drawable.ic_refresh),
+                        description = { Text(stringResource(R.string.check_for_updates_description)) },
                         title = {
                             val currentLatest = latestVersion
                             val text = when {

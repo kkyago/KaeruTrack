@@ -186,11 +186,9 @@ fun KaeruTabsScreen(
                 currentTab = currentTab,
                 packageCount = filteredCount,
                 userAvatar = localAvatar,
-                hasUpdate = hasUpdate,
                 onAvatarClick = { showProfileDialog = true },
                 viewModel = viewModel,
-                visiblePackageCodes = historyList.map { it.code },
-                onSettingsClick = onNavigateToSettings
+                visiblePackageCodes = historyList.map { it.code }
             )
         },
         bottomBar = {
@@ -255,30 +253,47 @@ fun KaeruTabsScreen(
             userAvatar = localAvatar,
             isUserLoggedIn = isUserLoggedIn,
             onDismiss = { showProfileDialog = false },
-            onLoginClick = { loginLauncher.launch(googleSignInClient.signInIntent) },
+            onLoginClick = {
+                showProfileDialog = false
+                loginLauncher.launch(googleSignInClient.signInIntent)
+            },
             onLogoutClick = {
+                showProfileDialog = false
                 googleSignInClient.signOut().addOnCompleteListener {
                     isUserLoggedIn = false
                     driveHelper.clearDrive()
                 }
             },
             onMakeBackup = {
+                showProfileDialog = false
                 if (isUserLoggedIn) {
-                currentBackupFlow = BackupFlow.BACKUP_MENU
-            } else {
-                android.widget.Toast.makeText(context, "Conecte uma conta Google para salvar na nuvem.", android.widget.Toast.LENGTH_SHORT).show()
+                    currentBackupFlow = BackupFlow.BACKUP_MENU
+                } else {
+                    android.widget.Toast.makeText(context, "Conecte uma conta Google para salvar na nuvem.", android.widget.Toast.LENGTH_SHORT).show()
                 }
             },
             onRestoreBackup = {
+                showProfileDialog = false
                 if (isUserLoggedIn) {
-                currentBackupFlow = BackupFlow.RESTORE_MENU
-            } else {
-                android.widget.Toast.makeText(context, "Conecte uma conta Google para restaurar da nuvem.", android.widget.Toast.LENGTH_SHORT).show()
+                    currentBackupFlow = BackupFlow.RESTORE_MENU
+                } else {
+                    android.widget.Toast.makeText(context, "Conecte uma conta Google para restaurar da nuvem.", android.widget.Toast.LENGTH_SHORT).show()
                 }
             },
-            onViewHistory = { currentBackupFlow = BackupFlow.HISTORY },
-            onPhotoClick = { photoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-            onEditProfileClick = { showEditDialog = true }
+            onViewHistory = {
+                showProfileDialog = false
+                currentBackupFlow = BackupFlow.HISTORY
+            },
+            onPhotoClick = {
+                showProfileDialog = false
+                photoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            onEditProfileClick = {
+                showProfileDialog = false
+                showEditDialog = true
+            },
+            onSettingsClick = onNavigateToSettings,
+            showUpdateBadge = hasUpdate,
         )
     }
 

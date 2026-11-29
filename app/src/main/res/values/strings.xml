@@ -165,4 +165,24 @@
     <string name="is_selected">%1$d selected</string>
     <string name="update_packages">Update packages</string>
     <string name="delete_packages">Delete packages</string>
+
+    <string name="settings_search_placeholder">Search settings</string>
+    <string name="settings_search_no_results">No settings found</string>
+    <string name="changelog_title">Changelog</string>
+    <string name="changelog_description">What changed in each version</string>
+    <string name="search_packages_hint">Search package...</string>
+    <string name="settings_themes_description">Theme, colors and visual options</string>
+    <string name="settings_backup_description">Back up packages and profile</string>
+    <string name="app_language_description">Choose the app language</string>
+    <string name="settings_updater_description">Automatic update checks</string>
+    <string name="settings_about_description">Version, source code and license</string>
+    <string name="new_version_available_description">A new version is ready to install</string>
+    <string name="swipe_to_delete_description">Swipe a package to delete it</string>
+    <string name="slim_nav_bar_description">Use a more compact navigation bar</string>
+    <string name="default_open_tab_description">Tab opened when the app starts</string>
+    <string name="default_history_filter_description">Default filter for history</string>
+    <string name="backup_action_description">Save your data to a file</string>
+    <string name="restore_action_description">Restore your data from a file</string>
+    <string name="auto_verify_description">Check for new versions automatically</string>
+    <string name="check_for_updates_description">Search GitHub for a newer release</string>
 </resources>

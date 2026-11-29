@@ -11,11 +11,18 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.CircleShape
@@ -66,6 +73,7 @@ fun Material3SettingsGroup(
                 modifier = Modifier.padding(bottom = 8.dp, top = 8.dp, start = 16.dp)
             )
         }
+        var menuOffset by remember { mutableStateOf(IntOffset.Zero) }
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -88,7 +96,14 @@ fun Material3SettingsGroup(
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
-                    Material3SettingsItemRow(item = item)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .trackPressPosition { position -> menuOffset = position.round() }
+                    ) {
+                        Material3SettingsItemRow(item = item)
+                        item.menu?.invoke(this, menuOffset)
+                    }
                 }
             }
         }
@@ -153,6 +168,17 @@ private fun Material3SettingsItemRow(
                 }
             }
         }
+        item.valueLabel?.let { value ->
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.End,
+                maxLines = 2,
+                modifier = Modifier.widthIn(max = 104.dp)
+            )
+        }
         item.trailingContent?.let { trailing ->
             Spacer(modifier = Modifier.width(8.dp))
             trailing()
@@ -177,7 +203,9 @@ data class Material3SettingsItem(
     val icon: Painter? = null,
     val title: @Composable () -> Unit,
     val description: (@Composable () -> Unit)? = null,
+    val valueLabel: String? = null,
     val trailingContent: (@Composable () -> Unit)? = null,
+    val menu: (@Composable BoxScope.(IntOffset) -> Unit)? = null,
     val showBadge: Boolean = false,
     val isHighlighted: Boolean = false,
     val onClick: (() -> Unit)? = null

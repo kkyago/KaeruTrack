@@ -5,18 +5,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kaeru.app.AppDestinations
 import com.kaeru.app.R
 import com.kaeru.app.tracking.TrackingViewModel
-import com.kaeru.app.ui.components.EnumDialog
+import com.kaeru.app.ui.components.ExpressiveSelectionMenu
 import com.kaeru.app.ui.components.IconSwitch
 import com.kaeru.app.ui.components.Material3SettingsGroup
 import com.kaeru.app.ui.components.Material3SettingsItem
@@ -33,8 +30,9 @@ fun AppearanceScreen(
     val isSlimNav by viewModel.isSlimNav.collectAsState()
     val currentTab by viewModel.defaultOpenTab.collectAsState()
     val currentFilter by viewModel.defaultHistoryFilter.collectAsState()
-    var showTabDialog by remember { mutableStateOf(false) }
-    var showFilterDialog by remember { mutableStateOf(false) }
+    var showTabMenu by remember { mutableStateOf(false) }
+    var showFilterMenu by remember { mutableStateOf(false) }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -62,7 +60,6 @@ fun AppearanceScreen(
                 items = buildList {
                     add(
                         Material3SettingsItem(
-                            icon = rememberVectorPainter(Icons.Outlined.ColorLens),
                             title = { Text(stringResource(R.string.theme)) },
                             description = { Text(stringResource(R.string.theme_description)) },
                             onClick = onEditColorsClick
@@ -75,7 +72,7 @@ fun AppearanceScreen(
                 items = listOf(
                     Material3SettingsItem(
                         title = { Text(stringResource(R.string.swipe_to_delete)) },
-                        icon = painterResource(R.drawable.ic_swipe),
+                        description = { Text(stringResource(R.string.swipe_to_delete_description)) },
                         trailingContent = {
                             IconSwitch(
                                 checked = isSwipeEnabled,
@@ -88,7 +85,7 @@ fun AppearanceScreen(
                     ),
                     Material3SettingsItem(
                         title = { Text(stringResource(R.string.slim_nav_bar)) },
-                        icon = painterResource(R.drawable.ic_navbar),
+                        description = { Text(stringResource(R.string.slim_nav_bar_description)) },
                         trailingContent = {
                             IconSwitch(
                                 checked = isSlimNav,
@@ -99,74 +96,56 @@ fun AppearanceScreen(
                         },
                         onClick = { viewModel.toggleSlimNav(!isSlimNav) }
                     ),
-
                     Material3SettingsItem(
                         title = { Text(stringResource(R.string.change_default_open_tab)) },
-                        description = {
-                            Text(
-                                when(currentTab) {
-                                    AppDestinations.SEARCH -> stringResource(R.string.search_tab_label)
-                                    AppDestinations.HISTORY -> stringResource(R.string.history_tab_label)
-                                    AppDestinations.CHARTS -> stringResource(R.string.home_stats)
-                                }
-                            ) },
-                        icon = painterResource(R.drawable.ic_nav_corner),
-                        onClick = { showTabDialog = true }
+                        description = { Text(stringResource(R.string.default_open_tab_description)) },
+                        valueLabel = tabLabel(currentTab),
+                        onClick = { showTabMenu = true },
+                        menu = { anchorOffset ->
+                            ExpressiveSelectionMenu(
+                                expanded = showTabMenu,
+                                onDismissRequest = { showTabMenu = false },
+                                options = AppDestinations.entries,
+                                selectedOption = currentTab,
+                                onOptionSelected = { viewModel.setDefaultTab(it) },
+                                optionLabel = { tabLabel(it) },
+                                anchorOffset = anchorOffset
+                            )
+                        }
                     ),
                     Material3SettingsItem(
                         title = { Text(stringResource(R.string.change_default_history_chip)) },
-                        description = {
-                            Text(
-                                when(currentFilter) {
-                                    TrackingFilter.IN_TRANSIT -> stringResource(R.string.in_transit_label)
-                                    TrackingFilter.DELIVERED -> stringResource(R.string.delivered_label)
-                                    TrackingFilter.ALL -> stringResource(R.string.all_label)
-                                }
+                        description = { Text(stringResource(R.string.default_history_filter_description)) },
+                        valueLabel = filterLabel(currentFilter),
+                        onClick = { showFilterMenu = true },
+                        menu = { anchorOffset ->
+                            ExpressiveSelectionMenu(
+                                expanded = showFilterMenu,
+                                onDismissRequest = { showFilterMenu = false },
+                                options = TrackingFilter.entries,
+                                selectedOption = currentFilter,
+                                onOptionSelected = { viewModel.setDefaultHistoryFilter(it) },
+                                optionLabel = { filterLabel(it) },
+                                anchorOffset = anchorOffset
                             )
-                        },
-                        icon = painterResource(R.drawable.ic_chip),
-                        onClick = { showFilterDialog = true }
+                        }
                     )
                 )
             )
-            if (showFilterDialog) {
-                EnumDialog(
-                    onDismiss = { showFilterDialog = false },
-                    onSelect = {
-                        viewModel.setDefaultHistoryFilter(it)
-                        showFilterDialog = false
-                    },
-                    title = " ",
-                    current = currentFilter,
-                    values = TrackingFilter.entries,
-                    valueText = {
-                        when (it) {
-                            TrackingFilter.IN_TRANSIT -> stringResource(R.string.in_transit_label)
-                            TrackingFilter.DELIVERED -> stringResource(R.string.delivered_label)
-                            TrackingFilter.ALL -> stringResource(R.string.all_label)
-                        }
-                    }
-                )
-            }
-            if (showTabDialog) {
-                EnumDialog(
-                    onDismiss = { showTabDialog = false },
-                    onSelect = {
-                        viewModel.setDefaultTab(it)
-                        showTabDialog = false
-                    },
-                    title = " ",
-                    current = currentTab,
-                    values = AppDestinations.entries,
-                    valueText = {
-                        when (it) {
-                            AppDestinations.SEARCH -> stringResource(R.string.search_tab_label)
-                            AppDestinations.HISTORY -> stringResource(R.string.history_tab_label)
-                            AppDestinations.CHARTS -> stringResource(R.string.home_stats)
-                        }
-                    }
-                )
-            }
         }
     }
+}
+
+@Composable
+private fun tabLabel(destination: AppDestinations): String = when (destination) {
+    AppDestinations.SEARCH -> stringResource(R.string.search_tab_label)
+    AppDestinations.HISTORY -> stringResource(R.string.history_tab_label)
+    AppDestinations.CHARTS -> stringResource(R.string.home_stats)
+}
+
+@Composable
+private fun filterLabel(filter: TrackingFilter): String = when (filter) {
+    TrackingFilter.IN_TRANSIT -> stringResource(R.string.in_transit_label)
+    TrackingFilter.DELIVERED -> stringResource(R.string.delivered_label)
+    TrackingFilter.ALL -> stringResource(R.string.all_label)
 }
