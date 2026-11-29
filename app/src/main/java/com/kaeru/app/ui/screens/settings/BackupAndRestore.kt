@@ -34,7 +34,8 @@ import com.kaeru.app.R
 @Composable
 fun BackupAndRestore(
     viewModel: TrackingViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    highlightItemId: String? = null
 ) {
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
@@ -79,8 +80,10 @@ fun BackupAndRestore(
         ) {
 
             Material3SettingsGroup(
+                highlightItemId = highlightItemId,
                 items = listOf(
                     Material3SettingsItem(
+                        id = "backup_action",
                         title = { Text(stringResource(R.string.backup_action)) },
                         description = { Text(stringResource(R.string.backup_action_description)) },
                         onClick = {
@@ -90,6 +93,7 @@ fun BackupAndRestore(
                         }
                     ),
                     Material3SettingsItem(
+                        id = "restore_action",
                         title = { Text(stringResource(R.string.restore_action)) },
                         description = { Text(stringResource(R.string.restore_action_description)) },
                         onClick = {

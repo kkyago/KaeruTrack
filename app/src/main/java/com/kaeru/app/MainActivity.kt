@@ -205,6 +205,7 @@ fun KaeruNavGraph(viewModel: TrackingViewModel, updateRelease: GithubRelease?) {
     val navController = rememberNavController()
     val context = LocalContext.current
     val activity = context as? ComponentActivity
+    var settingsHighlightId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         activity?.intent?.let { intent ->
             val trackingCode = intent.getStringExtra("tracking_code")
@@ -250,16 +251,31 @@ fun KaeruNavGraph(viewModel: TrackingViewModel, updateRelease: GithubRelease?) {
                 updateRelease = updateRelease,
                 onBack = { navController.popBackStack() },
                 onAppearanceClick = {
+                    settingsHighlightId = null
                     navController.navigate(Routes.APPEARANCE)
                 },
                 onBackupClick = {
+                    settingsHighlightId = null
                     navController.navigate(Routes.BACKUP)
                 },
                 onUpdaterClick = {
+                    settingsHighlightId = null
                     navController.navigate(Routes.UPDATE)
                 },
                 onAboutClick = {
+                    settingsHighlightId = null
                     navController.navigate(Routes.ABOUT)
+                },
+                onSearchResultSelected = { page, itemId ->
+                    settingsHighlightId = itemId
+                    val route = when (page) {
+                        SettingsPage.APPEARANCE -> Routes.APPEARANCE
+                        SettingsPage.BACKUP -> Routes.BACKUP
+                        SettingsPage.UPDATE -> Routes.UPDATE
+                        SettingsPage.ABOUT -> Routes.ABOUT
+                        SettingsPage.HOME -> Routes.SETTINGS
+                    }
+                    navController.navigate(route)
                 }
             )
         }
@@ -267,10 +283,15 @@ fun KaeruNavGraph(viewModel: TrackingViewModel, updateRelease: GithubRelease?) {
         composable(route = Routes.APPEARANCE) {
             AppearanceScreen(
                 viewModel = viewModel,
-                onBack = { navController.popBackStack() },
+                onBack = {
+                    settingsHighlightId = null
+                    navController.popBackStack()
+                },
                 onEditColorsClick = {
+                    settingsHighlightId = null
                     navController.navigate(Routes.THEME)
-                }
+                },
+                highlightItemId = settingsHighlightId
             )
         }
 
@@ -305,7 +326,11 @@ fun KaeruNavGraph(viewModel: TrackingViewModel, updateRelease: GithubRelease?) {
         composable(route = Routes.BACKUP) {
             BackupAndRestore(
                 viewModel = viewModel,
-                onBack = { navController.popBackStack() }
+                onBack = {
+                    settingsHighlightId = null
+                    navController.popBackStack()
+                },
+                highlightItemId = settingsHighlightId
             )
         }
 
@@ -313,13 +338,21 @@ fun KaeruNavGraph(viewModel: TrackingViewModel, updateRelease: GithubRelease?) {
             UpdaterScreen(
                 viewModel = viewModel,
                 updateRelease = updateRelease,
-                onBack = { navController.popBackStack() }
+                onBack = {
+                    settingsHighlightId = null
+                    navController.popBackStack()
+                },
+                highlightItemId = settingsHighlightId
             )
         }
 
         composable(route = Routes.ABOUT) {
             AboutScreen(
-                onBack = { navController.popBackStack() }
+                onBack = {
+                    settingsHighlightId = null
+                    navController.popBackStack()
+                },
+                highlightItemId = settingsHighlightId
             )
         }
     }

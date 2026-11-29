@@ -168,6 +168,7 @@
 
     <string name="settings_search_placeholder">Search settings</string>
     <string name="settings_search_no_results">No settings found</string>
+    <string name="settings_search_no_results_desc">No matches for \"%1$s\"</string>
     <string name="changelog_title">Changelog</string>
     <string name="changelog_description">What changed in each version</string>
     <string name="search_packages_hint">Search package...</string>

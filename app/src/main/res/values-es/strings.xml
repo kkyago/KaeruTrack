@@ -163,6 +163,7 @@
 
     <string name="settings_search_placeholder">Buscar ajustes</string>
     <string name="settings_search_no_results">No se encontraron ajustes</string>
+    <string name="settings_search_no_results_desc">Sin resultados para \"%1$s\"</string>
     <string name="changelog_title">Novedades</string>
     <string name="changelog_description">Qué cambió en cada versión</string>
     <string name="search_packages_hint">Buscar paquete...</string>

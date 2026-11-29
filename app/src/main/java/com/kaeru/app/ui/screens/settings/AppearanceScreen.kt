@@ -24,7 +24,8 @@ import com.kaeru.app.ui.screens.TrackingFilter
 fun AppearanceScreen(
     viewModel: TrackingViewModel,
     onBack: () -> Unit,
-    onEditColorsClick: () -> Unit
+    onEditColorsClick: () -> Unit,
+    highlightItemId: String? = null
 ) {
     val isSwipeEnabled by viewModel.isSwipeToDeleteEnabled.collectAsState()
     val isSlimNav by viewModel.isSlimNav.collectAsState()
@@ -57,9 +58,11 @@ fun AppearanceScreen(
         ) {
             Material3SettingsGroup(
                 title = stringResource(R.string.theme),
+                highlightItemId = highlightItemId,
                 items = buildList {
                     add(
                         Material3SettingsItem(
+                            id = "theme",
                             title = { Text(stringResource(R.string.theme)) },
                             description = { Text(stringResource(R.string.theme_description)) },
                             onClick = onEditColorsClick
@@ -69,8 +72,10 @@ fun AppearanceScreen(
             )
             Material3SettingsGroup(
                 title = stringResource(R.string.appearance),
+                highlightItemId = highlightItemId,
                 items = listOf(
                     Material3SettingsItem(
+                        id = "swipe_to_delete",
                         title = { Text(stringResource(R.string.swipe_to_delete)) },
                         description = { Text(stringResource(R.string.swipe_to_delete_description)) },
                         trailingContent = {
@@ -84,6 +89,7 @@ fun AppearanceScreen(
                         onClick = { viewModel.toggleSwipeToDelete(!isSwipeEnabled) }
                     ),
                     Material3SettingsItem(
+                        id = "slim_nav_bar",
                         title = { Text(stringResource(R.string.slim_nav_bar)) },
                         description = { Text(stringResource(R.string.slim_nav_bar_description)) },
                         trailingContent = {
@@ -97,6 +103,7 @@ fun AppearanceScreen(
                         onClick = { viewModel.toggleSlimNav(!isSlimNav) }
                     ),
                     Material3SettingsItem(
+                        id = "open_tab",
                         title = { Text(stringResource(R.string.change_default_open_tab)) },
                         description = { Text(stringResource(R.string.default_open_tab_description)) },
                         valueLabel = tabLabel(currentTab),
@@ -114,6 +121,7 @@ fun AppearanceScreen(
                         }
                     ),
                     Material3SettingsItem(
+                        id = "history_filter",
                         title = { Text(stringResource(R.string.change_default_history_chip)) },
                         description = { Text(stringResource(R.string.default_history_filter_description)) },
                         valueLabel = filterLabel(currentFilter),

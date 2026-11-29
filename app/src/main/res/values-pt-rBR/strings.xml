@@ -163,6 +163,7 @@
 
     <string name="settings_search_placeholder">Pesquisar configurações</string>
     <string name="settings_search_no_results">Nenhuma configuração encontrada</string>
+    <string name="settings_search_no_results_desc">Nenhum resultado para \"%1$s\"</string>
     <string name="changelog_title">Novidades</string>
     <string name="changelog_description">O que mudou em cada versão</string>
     <string name="search_packages_hint">Pesquisar encomenda...</string>

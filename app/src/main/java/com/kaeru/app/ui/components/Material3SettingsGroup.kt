@@ -5,12 +5,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.CircleShape
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -60,6 +64,7 @@ fun KaeruLoading() {
 fun Material3SettingsGroup(
     title: String? = null,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+    highlightItemId: String? = null,
     items: List<Material3SettingsItem>
 ) {
     Column(
@@ -86,13 +91,23 @@ fun Material3SettingsGroup(
                     else -> RoundedCornerShape(6.dp)
                 }
 
+                val highlighted = item.id != null && item.id == highlightItemId
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .animateContentSize(),
                     shape = shape,
                     colors = CardDefaults.cardColors(
-                        containerColor = containerColor
+                        containerColor = if (highlighted) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            containerColor
+                        },
+                        contentColor = if (highlighted) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        }
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
@@ -101,7 +116,7 @@ fun Material3SettingsGroup(
                             .fillMaxWidth()
                             .trackPressPosition { position -> menuOffset = position.round() }
                     ) {
-                        Material3SettingsItemRow(item = item)
+                        Material3SettingsItemRow(item = item, highlighted = highlighted)
                         item.menu?.invoke(this, menuOffset)
                     }
                 }
@@ -112,10 +127,34 @@ fun Material3SettingsGroup(
 
 @Composable
 private fun Material3SettingsItemRow(
-    item: Material3SettingsItem
+    item: Material3SettingsItem,
+    highlighted: Boolean
 ) {
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(highlighted) {
+        if (highlighted) {
+            delay(50)
+            bringIntoViewRequester.bringIntoView()
+        }
+    }
+    val titleColor = if (highlighted) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val descriptionColor = if (highlighted) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val valueColor = if (highlighted) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
     Row(
         modifier = Modifier
+            .bringIntoViewRequester(bringIntoViewRequester)
             .fillMaxWidth()
             .clickable(
                 enabled = item.onClick != null,
@@ -130,9 +169,11 @@ private fun Material3SettingsItemRow(
                     .size(40.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(
-                        MaterialTheme.colorScheme.primary.copy(
-                            alpha = if (item.isHighlighted) 0.15f else 0.1f
-                        )
+                        if (highlighted) {
+                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f)
+                        } else {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                        }
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -142,10 +183,10 @@ private fun Material3SettingsItemRow(
                             Badge(containerColor = MaterialTheme.colorScheme.error)
                         }
                     ) {
-                        IconContent(icon, item.isHighlighted)
+                        IconContent(icon, highlighted)
                     }
                 } else {
-                    IconContent(icon, item.isHighlighted)
+                    IconContent(icon, highlighted)
                 }
             }
 
@@ -154,14 +195,14 @@ private fun Material3SettingsItemRow(
         Column(
             modifier = Modifier.weight(1f)
         ) {
-            ProvideTextStyle(MaterialTheme.typography.titleMedium) {
+            ProvideTextStyle(MaterialTheme.typography.titleMedium.copy(color = titleColor)) {
                 item.title()
             }
             item.description?.let { desc ->
                 Spacer(modifier = Modifier.height(2.dp))
                 ProvideTextStyle(
                     MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = descriptionColor
                     )
                 ) {
                     desc()
@@ -173,7 +214,7 @@ private fun Material3SettingsItemRow(
             Text(
                 text = value,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = valueColor,
                 textAlign = TextAlign.End,
                 maxLines = 2,
                 modifier = Modifier.widthIn(max = 104.dp)
@@ -191,15 +232,17 @@ private fun IconContent(icon: Painter, isHighlighted: Boolean) {
     Icon(
         painter = icon,
         contentDescription = null,
-        tint = if (isHighlighted)
-            MaterialTheme.colorScheme.primary
-        else
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
+        tint = if (isHighlighted) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)
+        },
         modifier = Modifier.size(24.dp)
     )
 }
 
 data class Material3SettingsItem(
+    val id: String? = null,
     val icon: Painter? = null,
     val title: @Composable () -> Unit,
     val description: (@Composable () -> Unit)? = null,

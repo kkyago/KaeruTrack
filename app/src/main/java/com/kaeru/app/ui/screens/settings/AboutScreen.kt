@@ -35,7 +35,8 @@ import com.kaeru.app.ui.components.DeveloperCard
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    highlightItemId: String? = null
 ) {
     val uriHandler = LocalUriHandler.current
 
@@ -75,13 +76,16 @@ fun AboutScreen(
             Material3SettingsGroup(
                 title = stringResource(R.string.source_code_info),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                highlightItemId = highlightItemId,
                 items = listOf(
                     Material3SettingsItem(
+                        id = "source_code",
                         title = { Text(stringResource(R.string.source_code)) },
                         description = { Text(stringResource(R.string.source_code_label)) },
                         onClick = { uriHandler.openUri("https://github.com/kkyago/KaeruTrack") }
                     ),
                     Material3SettingsItem(
+                        id = "license",
                         title = { Text(stringResource(R.string.license)) },
                         description = { Text(stringResource(R.string.license_label)) },
                         onClick = { uriHandler.openUri("https://github.com/kkyago/KaeruTrack/blob/master/LICENSE.md") }

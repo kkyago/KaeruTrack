@@ -35,7 +35,8 @@ import kotlinx.coroutines.withContext
 fun UpdaterScreen(
     viewModel: TrackingViewModel,
     updateRelease: GithubRelease?,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    highlightItemId: String? = null
 ) {
     val checkOnStartEnabled by viewModel.checkUpdatesOnStart.collectAsState()
 
@@ -102,8 +103,10 @@ fun UpdaterScreen(
         ) {
             Material3SettingsGroup(
                 title = stringResource(R.string.settings_current_version),
+                highlightItemId = highlightItemId,
                 items = listOf(
                     Material3SettingsItem(
+                        id = "current_version",
                         title = { Text(
                             stringResource(
                                 R.string.version_name,
@@ -122,8 +125,10 @@ fun UpdaterScreen(
 
             Material3SettingsGroup(
                 title = stringResource(R.string.updates_preferences),
+                highlightItemId = highlightItemId,
                 items = listOf(
                     Material3SettingsItem(
+                        id = "auto_verify",
                         title = { Text(stringResource(R.string.auto_verify)) },
                         description = { Text(stringResource(R.string.auto_verify_description)) },
                         trailingContent = {
@@ -142,8 +147,10 @@ fun UpdaterScreen(
             Spacer(Modifier.height(16.dp))
             Material3SettingsGroup(
                 title = stringResource(R.string.check_for_updates),
+                highlightItemId = highlightItemId,
                 items = listOf(
                     Material3SettingsItem(
+                        id = "check_for_updates",
                         description = { Text(stringResource(R.string.check_for_updates_description)) },
                         title = {
                             val currentLatest = latestVersion

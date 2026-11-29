@@ -101,6 +101,7 @@ fun SettingsScreen(
     onBackupClick: () -> Unit = {},
     onUpdaterClick: () -> Unit = {},
     onAboutClick: () -> Unit = {},
+    onSearchResultSelected: (SettingsPage, String?) -> Unit = { _, _ -> },
     updateRelease: GithubRelease?
 ) {
     val uriHandler = LocalUriHandler.current
@@ -223,18 +224,26 @@ fun SettingsScreen(
     }
 
     val normalizedQuery = query.trim()
-    val filteredSections =
-        if (normalizedQuery.isBlank()) {
-            sections
+    val homeEntries = sections.flatMap { it.entries }
+    val searchEntries = homeEntries.map { entry ->
+        SettingsSearchEntry(
+            page = SettingsPage.HOME,
+            itemId = entry.id,
+            title = entry.title,
+            description = entry.description,
+            valueLabel = entry.valueLabel,
+            icon = entry.icon,
+        )
+    } + rememberSettingsSearchEntries()
+    val searchResults = rememberSettingsSearchResults(searchEntries, normalizedQuery)
+
+    val onSearchResultClick: (SettingsPage, String?) -> Unit = { page, itemId ->
+        if (page == SettingsPage.HOME) {
+            homeEntries.firstOrNull { it.id == itemId }?.onClick?.invoke()
         } else {
-            sections.mapNotNull { section ->
-                val entries = section.entries.filter { entry ->
-                    entry.title.contains(normalizedQuery, ignoreCase = true) ||
-                        entry.description?.contains(normalizedQuery, ignoreCase = true) == true
-                }
-                if (entries.isEmpty()) null else section.copy(entries = entries)
-            }
+            onSearchResultSelected(page, itemId)
         }
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -282,17 +291,16 @@ fun SettingsScreen(
                 )
             }
 
-            items(filteredSections, key = { it.title }) { section ->
-                SettingsSectionView(section)
-            }
-
-            if (normalizedQuery.isNotBlank() && filteredSections.isEmpty()) {
-                item("empty") {
-                    Text(
-                        text = stringResource(R.string.settings_search_no_results),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp),
+            if (normalizedQuery.isBlank()) {
+                items(sections, key = { it.title }) { section ->
+                    SettingsSectionView(section)
+                }
+            } else {
+                item("results") {
+                    SettingsSearchResults(
+                        results = searchResults,
+                        query = normalizedQuery,
+                        onResultSelected = onSearchResultClick,
                     )
                 }
             }
