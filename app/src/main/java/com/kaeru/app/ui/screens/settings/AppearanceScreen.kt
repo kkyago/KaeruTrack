@@ -30,6 +30,8 @@ fun AppearanceScreen(
 ) {
     val isSwipeEnabled by viewModel.isSwipeToDeleteEnabled.collectAsState()
     val isSlimNav by viewModel.isSlimNav.collectAsState()
+    val floatingNavBar by viewModel.floatingNavBar.collectAsState()
+    val floatingTopBar by viewModel.floatingTopBar.collectAsState()
     val currentTab by viewModel.defaultOpenTab.collectAsState()
     val currentFilter by viewModel.defaultHistoryFilter.collectAsState()
     var showTabMenu by remember { mutableStateOf(false) }
@@ -106,15 +108,50 @@ fun AppearanceScreen(
                         id = "slim_nav_bar",
                         title = { Text(stringResource(R.string.slim_nav_bar)) },
                         description = { Text(stringResource(R.string.slim_nav_bar_description)) },
+                        // The floating bar replaces the slim bar, as in Metrolist.
+                        enabled = !floatingNavBar,
                         trailingContent = {
                             IconSwitch(
                                 checked = isSlimNav,
                                 onCheckedChange = { isEnabled ->
                                     viewModel.toggleSlimNav(isEnabled)
+                                },
+                                enabled = !floatingNavBar
+                            )
+                        },
+                        onClick = if (floatingNavBar) {
+                            null
+                        } else {
+                            { viewModel.toggleSlimNav(!isSlimNav) }
+                        }
+                    ),
+                    Material3SettingsItem(
+                        id = "floating_nav_bar",
+                        title = { Text(stringResource(R.string.floating_nav_bar)) },
+                        description = { Text(stringResource(R.string.floating_nav_bar_description)) },
+                        trailingContent = {
+                            IconSwitch(
+                                checked = floatingNavBar,
+                                onCheckedChange = { isEnabled ->
+                                    viewModel.toggleFloatingNavBar(isEnabled)
                                 }
                             )
                         },
-                        onClick = { viewModel.toggleSlimNav(!isSlimNav) }
+                        onClick = { viewModel.toggleFloatingNavBar(!floatingNavBar) }
+                    ),
+                    Material3SettingsItem(
+                        id = "floating_top_bar",
+                        title = { Text(stringResource(R.string.floating_top_bar)) },
+                        description = { Text(stringResource(R.string.floating_top_bar_description)) },
+                        trailingContent = {
+                            IconSwitch(
+                                checked = floatingTopBar,
+                                onCheckedChange = { isEnabled ->
+                                    viewModel.toggleFloatingTopBar(isEnabled)
+                                }
+                            )
+                        },
+                        onClick = { viewModel.toggleFloatingTopBar(!floatingTopBar) }
                     ),
                     Material3SettingsItem(
                         id = "open_tab",

@@ -45,6 +45,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -78,6 +79,11 @@ import com.kaeru.app.tracking.TrackingViewModel
 import com.kaeru.app.tracking.database.BackupLog
 import com.kaeru.app.tracking.utils.isDeliveredStatus
 import com.kaeru.app.ui.components.EditProfileDialog
+import com.kaeru.app.ui.components.FloatingBottomBarInset
+import com.kaeru.app.ui.components.FloatingNavigationBar
+import com.kaeru.app.ui.components.FloatingTopBarInset
+import com.kaeru.app.ui.components.LocalFloatingBottomBarInset
+import com.kaeru.app.ui.components.LocalFloatingTopBarInset
 import com.kaeru.app.ui.components.ProfileDialog
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -99,6 +105,8 @@ fun KaeruTabsScreen(
     val defaultTab by viewModel.defaultOpenTab.collectAsState()
     var currentTab by rememberSaveable(defaultTab) { mutableStateOf(defaultTab) }
     val isSlimNav by viewModel.isSlimNav.collectAsState()
+    val floatingNavBar by viewModel.floatingNavBar.collectAsState()
+    val floatingTopBar by viewModel.floatingTopBar.collectAsState()
     val bottomBarHeight = if (isSlimNav) 80.dp else 96.dp
 
     val localName by viewModel.userName.collectAsState()
@@ -181,33 +189,38 @@ fun KaeruTabsScreen(
 
     val backupLogs by viewModel.backupLogs.collectAsState()
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                currentTab = currentTab,
-                packageCount = filteredCount,
-                userAvatar = localAvatar,
-                onAvatarClick = { showProfileDialog = true },
-                viewModel = viewModel,
-                visiblePackageCodes = historyList.map { it.code },
-                showUpdateBadge = hasUpdate
-            )
+            if (!floatingTopBar) {
+                TopAppBar(
+                    currentTab = currentTab,
+                    packageCount = filteredCount,
+                    userAvatar = localAvatar,
+                    onAvatarClick = { showProfileDialog = true },
+                    viewModel = viewModel,
+                    visiblePackageCodes = historyList.map { it.code },
+                    showUpdateBadge = hasUpdate
+                )
+            }
         },
         bottomBar = {
-            NavigationBar(modifier = Modifier.height(bottomBarHeight)) {
-                AppDestinations.entries.forEach { destination ->
-                    NavigationBarItem(
-                        selected = destination == currentTab,
-                        onClick = { currentTab = destination },
-                        label = if (isSlimNav) null else { { Text(stringResource(destination.label)) }},
-                        alwaysShowLabel = !isSlimNav,
-                        icon = {
-                            when (val icon = destination.icon) {
-                                is ImageVector -> Icon(imageVector = icon, contentDescription = null)
-                                is Int -> Icon(painter = painterResource(id = icon), contentDescription = null)
+            if (!floatingNavBar) {
+                NavigationBar(modifier = Modifier.height(bottomBarHeight)) {
+                    AppDestinations.entries.forEach { destination ->
+                        NavigationBarItem(
+                            selected = destination == currentTab,
+                            onClick = { currentTab = destination },
+                            label = if (isSlimNav) null else { { Text(stringResource(destination.label)) }},
+                            alwaysShowLabel = !isSlimNav,
+                            icon = {
+                                when (val icon = destination.icon) {
+                                    is ImageVector -> Icon(imageVector = icon, contentDescription = null)
+                                    is Int -> Icon(painter = painterResource(id = icon), contentDescription = null)
+                                }
                             }
-                        }
-                    )
+                        )
+                    }
                 }
             }
         },
@@ -218,6 +231,10 @@ fun KaeruTabsScreen(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
         ) {
+            CompositionLocalProvider(
+                LocalFloatingTopBarInset provides if (floatingTopBar) FloatingTopBarInset else 0.dp,
+                LocalFloatingBottomBarInset provides if (floatingNavBar) FloatingBottomBarInset else 0.dp
+            ) {
             AnimatedContent(
                 targetState = currentTab,
                 transitionSpec = {
@@ -245,6 +262,30 @@ fun KaeruTabsScreen(
                     AppDestinations.CHARTS -> StatisticsScreen(viewModel = viewModel)
                 }
             }
+            }
+        }
+    }
+
+        if (floatingTopBar) {
+            TopAppBar(
+                currentTab = currentTab,
+                packageCount = filteredCount,
+                userAvatar = localAvatar,
+                onAvatarClick = { showProfileDialog = true },
+                viewModel = viewModel,
+                visiblePackageCodes = historyList.map { it.code },
+                showUpdateBadge = hasUpdate,
+                floating = true,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
+        }
+
+        if (floatingNavBar) {
+            FloatingNavigationBar(
+                currentTab = currentTab,
+                onSelect = { currentTab = it },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
     }
 

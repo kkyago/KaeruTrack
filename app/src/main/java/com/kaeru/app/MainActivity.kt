@@ -54,6 +54,8 @@ import com.kaeru.app.ui.theme.KaeruTrackTheme
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import coil.compose.AsyncImage
 import com.kaeru.app.ui.components.BatteryOptimizationDialog
+import com.kaeru.app.ui.components.FloatingTopBar
+import com.kaeru.app.ui.components.FloatingTopBarAction
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -395,13 +397,16 @@ fun TopAppBar(
     viewModel: TrackingViewModel,
     visiblePackageCodes: List<String>,
     onAvatarClick: () -> Unit,
-    showUpdateBadge: Boolean = false
+    showUpdateBadge: Boolean = false,
+    floating: Boolean = false,
+    modifier: Modifier = Modifier
 ) {
     val selectedPackages by viewModel.selectedPackages.collectAsState()
     val isSelectionMode = selectedPackages.isNotEmpty()
 
     Crossfade(
         targetState = isSelectionMode,
+        modifier = modifier,
         animationSpec = tween(durationMillis = 300),
         label = "topBarFade"
     ) { selectionModeAtivo ->
@@ -476,82 +481,114 @@ fun TopAppBar(
                 else -> "Kaeru"
             }
 
-            TopAppBar(
-                title = {
-                    Text(
-                        text = title,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                actions = {
-                    if (currentTab == AppDestinations.HISTORY) {
-                        if (packageCount > 0) {
-                            IconButton(
-                                onClick = onAvatarClick,
-                            ) {
-                                Surface(
-                                    color = MaterialTheme.colorScheme.primary,
-                                    shape = CircleShape,
-                                    modifier = Modifier
-                                        .height(26.dp)
-                                        .widthIn(min = 26.dp)
-                                ) {
-                                    Box(
-                                        contentAlignment = Alignment.Center,
-                                        modifier = Modifier.padding(horizontal = 8.dp)
-                                    ) {
-                                        Text(
-                                            if (packageCount > 99) "99+" else packageCount.toString(),
-                                            color = MaterialTheme.colorScheme.onPrimary,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = if (packageCount > 99) 9.sp else 12.sp
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        IconButton(
-                            onClick = onAvatarClick,
-                        ) {
-                            BadgedBox(
-                                badge = {
-                                    if (showUpdateBadge) {
-                                        Badge(containerColor = MaterialTheme.colorScheme.error)
-                                    }
-                                }
-                            ) {
-                                Surface(
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    shape = CircleShape,
-                                    modifier = Modifier.size(26.dp)
-                                ) {
-                                    if (!userAvatar.isNullOrEmpty()) {
-                                        AsyncImage(
-                                            model = userAvatar,
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize()
-                                        )
-                                    } else {
-                                        Icon(
-                                            imageVector = Icons.Default.Person,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.padding(6.dp)
-                                        )
-                                    }
-                                }
-                            }
+            if (floating) {
+                FloatingTopBar(
+                    title = {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Normal
+                        )
+                    },
+                    actions = {
+                        FloatingTopBarAction(onClick = onAvatarClick) {
+                            TopBarProfileAction(
+                                currentTab = currentTab,
+                                packageCount = packageCount,
+                                userAvatar = userAvatar,
+                                showUpdateBadge = showUpdateBadge,
+                                avatarSize = 32.dp
+                            )
                         }
                     }
-                },
-            )
+                )
+            } else {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = title,
+                            fontWeight = FontWeight.Normal
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface,
+                        actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    actions = {
+                        IconButton(onClick = onAvatarClick) {
+                            TopBarProfileAction(
+                                currentTab = currentTab,
+                                packageCount = packageCount,
+                                userAvatar = userAvatar,
+                                showUpdateBadge = showUpdateBadge,
+                                avatarSize = 26.dp
+                            )
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopBarProfileAction(
+    currentTab: AppDestinations,
+    packageCount: Int,
+    userAvatar: String?,
+    showUpdateBadge: Boolean,
+    avatarSize: androidx.compose.ui.unit.Dp
+) {
+    if (currentTab == AppDestinations.HISTORY && packageCount > 0) {
+        Surface(
+            color = MaterialTheme.colorScheme.primary,
+            shape = CircleShape,
+            modifier = Modifier
+                .height(26.dp)
+                .widthIn(min = 26.dp)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            ) {
+                Text(
+                    if (packageCount > 99) "99+" else packageCount.toString(),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = if (packageCount > 99) 9.sp else 12.sp
+                )
+            }
+        }
+    } else {
+        BadgedBox(
+            badge = {
+                if (showUpdateBadge) {
+                    Badge(containerColor = MaterialTheme.colorScheme.error)
+                }
+            }
+        ) {
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = CircleShape,
+                modifier = Modifier.size(avatarSize)
+            ) {
+                if (!userAvatar.isNullOrEmpty()) {
+                    AsyncImage(
+                        model = userAvatar,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(if (avatarSize > 26.dp) 7.dp else 6.dp)
+                    )
+                }
+            }
         }
     }
 }

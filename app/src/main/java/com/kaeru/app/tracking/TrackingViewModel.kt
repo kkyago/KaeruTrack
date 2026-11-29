@@ -194,6 +194,23 @@ class TrackingViewModel(
         _isSlimNav.value = enabled
         prefs.edit().putBoolean("slim_navbar", enabled).apply()
     }
+
+    private val _floatingNavBar = MutableStateFlow(prefs.getBoolean("floating_nav_bar", false))
+    val floatingNavBar: StateFlow<Boolean> = _floatingNavBar.asStateFlow()
+
+    fun toggleFloatingNavBar(enabled: Boolean) {
+        _floatingNavBar.value = enabled
+        prefs.edit().putBoolean("floating_nav_bar", enabled).apply()
+    }
+
+    private val _floatingTopBar = MutableStateFlow(prefs.getBoolean("floating_top_bar", false))
+    val floatingTopBar: StateFlow<Boolean> = _floatingTopBar.asStateFlow()
+
+    fun toggleFloatingTopBar(enabled: Boolean) {
+        _floatingTopBar.value = enabled
+        prefs.edit().putBoolean("floating_top_bar", enabled).apply()
+    }
+
     private val _defaultOpenTab = MutableStateFlow(
         AppDestinations.valueOf(prefs.getString("default_tab", AppDestinations.SEARCH.name) ?: AppDestinations.SEARCH.name)
     )

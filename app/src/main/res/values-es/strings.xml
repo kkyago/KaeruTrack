@@ -199,6 +199,10 @@
     <string name="new_version_available_description">Nueva versión lista para instalar</string>
     <string name="swipe_to_delete_description">Elimina un paquete deslizándolo</string>
     <string name="slim_nav_bar_description">Quita las etiquetas de la barra de navegación</string>
+    <string name="floating_nav_bar">Barra de navegación flotante</string>
+    <string name="floating_nav_bar_description">Muestra una barra flotante sobre el área de navegación del sistema. Tiene Historial y Estadísticas, además de un botón de Búsqueda separado.</string>
+    <string name="floating_top_bar">Barra superior flotante</string>
+    <string name="floating_top_bar_description">Muestra la barra superior como botones redondeados flotantes separados, en lugar de una barra fija en la parte superior de la pantalla.</string>
     <string name="default_open_tab_description">Elige qué pestaña se abre al iniciar la app</string>
     <string name="default_history_filter_description">Elige con qué filtro se abre el historial</string>
     <string name="backup_action_description">Guarda tus paquetes y perfil en un archivo</string>

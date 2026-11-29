@@ -204,6 +204,10 @@
     <string name="new_version_available_description">A new version is ready to install</string>
     <string name="swipe_to_delete_description">Remove a package by swiping it</string>
     <string name="slim_nav_bar_description">Remove labels from the navigation bar</string>
+    <string name="floating_nav_bar">Floating navigation bar</string>
+    <string name="floating_nav_bar_description">Show a floating bar above the system navigation area. It has History and Statistics, plus a separate Search button.</string>
+    <string name="floating_top_bar">Floating top bar</string>
+    <string name="floating_top_bar_description">Show the top bar as separate floating rounded buttons instead of a bar attached to the top of the screen.</string>
     <string name="default_open_tab_description">Choose which tab opens when the app starts</string>
     <string name="default_history_filter_description">Choose which filter History opens with</string>
     <string name="backup_action_description">Save your packages and profile to a file</string>

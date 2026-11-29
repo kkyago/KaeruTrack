@@ -23,6 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kaeru.app.tracking.TrackingViewModel
 import com.kaeru.app.ui.components.KaeruActivityChart
+import com.kaeru.app.ui.components.LocalFloatingBottomBarInset
+import com.kaeru.app.ui.components.LocalFloatingTopBarInset
 import androidx.compose.ui.res.stringResource
 import com.kaeru.app.R
 import com.kaeru.app.tracking.utils.TrackingCarrier
@@ -50,7 +52,10 @@ fun StatisticsScreen(viewModel: TrackingViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(top = 24.dp)
+            .padding(
+                top = 24.dp + LocalFloatingTopBarInset.current,
+                bottom = 24.dp + LocalFloatingBottomBarInset.current
+            )
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 24.dp),

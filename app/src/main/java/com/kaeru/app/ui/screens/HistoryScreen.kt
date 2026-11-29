@@ -34,6 +34,8 @@ import androidx.compose.material3.toShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign.Companion.Center
 import com.kaeru.app.tracking.utils.DateUtils
+import com.kaeru.app.ui.components.LocalFloatingBottomBarInset
+import com.kaeru.app.ui.components.LocalFloatingTopBarInset
 import com.kaeru.app.ui.components.TransitCalendarDialog
 import kotlin.math.abs
 import androidx.compose.ui.draw.alpha
@@ -164,7 +166,8 @@ fun HistoryScreen(
             AnimatedVisibility(
                 visible = showScrollToTopFab && !isSelectionMode,
                 enter = fadeIn() + scaleIn(),
-                exit = fadeOut() + scaleOut()
+                exit = fadeOut() + scaleOut(),
+                modifier = Modifier.padding(bottom = LocalFloatingBottomBarInset.current)
             ) {
                 FloatingActionButton(
                     onClick = {
@@ -189,7 +192,10 @@ fun HistoryScreen(
                 .fillMaxSize()
                 .background(backgroundColor)
                 .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(bottom = 80.dp),
+            contentPadding = PaddingValues(
+                top = LocalFloatingTopBarInset.current,
+                bottom = 80.dp + LocalFloatingBottomBarInset.current
+            ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {

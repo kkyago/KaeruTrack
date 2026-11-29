@@ -111,6 +111,18 @@ fun rememberSettingsSearchEntries(): List<SettingsSearchEntry> {
         ),
         SettingsSearchEntry(
             page = SettingsPage.APPEARANCE,
+            itemId = "floating_nav_bar",
+            title = stringResource(R.string.floating_nav_bar),
+            description = stringResource(R.string.floating_nav_bar_description),
+        ),
+        SettingsSearchEntry(
+            page = SettingsPage.APPEARANCE,
+            itemId = "floating_top_bar",
+            title = stringResource(R.string.floating_top_bar),
+            description = stringResource(R.string.floating_top_bar_description),
+        ),
+        SettingsSearchEntry(
+            page = SettingsPage.APPEARANCE,
             itemId = "open_tab",
             title = stringResource(R.string.change_default_open_tab),
             description = stringResource(R.string.default_open_tab_description),
