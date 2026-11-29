@@ -130,7 +130,6 @@ fun UpdaterScreen(
                     Material3SettingsItem(
                         id = "auto_verify",
                         title = { Text(stringResource(R.string.auto_verify)) },
-                        description = { Text(stringResource(R.string.auto_verify_description)) },
                         trailingContent = {
                             IconSwitch(
                                 checked = checkOnStartEnabled,

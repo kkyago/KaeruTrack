@@ -11,6 +11,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -220,6 +222,18 @@ private fun Material3SettingsItemRow(
                 modifier = Modifier.widthIn(max = 104.dp)
             )
         }
+        if (item.menu != null) {
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = if (item.menuExpanded) {
+                    Icons.Outlined.KeyboardArrowUp
+                } else {
+                    Icons.Outlined.KeyboardArrowDown
+                },
+                contentDescription = null,
+                tint = descriptionColor,
+            )
+        }
         item.trailingContent?.let { trailing ->
             Spacer(modifier = Modifier.width(8.dp))
             trailing()
@@ -249,6 +263,7 @@ data class Material3SettingsItem(
     val valueLabel: String? = null,
     val trailingContent: (@Composable () -> Unit)? = null,
     val menu: (@Composable BoxScope.(IntOffset) -> Unit)? = null,
+    val menuExpanded: Boolean = false,
     val showBadge: Boolean = false,
     val isHighlighted: Boolean = false,
     val onClick: (() -> Unit)? = null

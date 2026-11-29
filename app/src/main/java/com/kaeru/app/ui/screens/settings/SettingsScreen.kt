@@ -29,6 +29,8 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Newspaper
 import androidx.compose.material.icons.outlined.Palette
@@ -84,6 +86,7 @@ private data class SettingsEntry(
     val icon: Painter,
     val badge: Boolean = false,
     val menu: (@Composable BoxScope.(IntOffset) -> Unit)? = null,
+    val menuExpanded: Boolean = false,
     val onClick: () -> Unit,
 )
 
@@ -132,7 +135,6 @@ fun SettingsScreen(
                     SettingsEntry(
                         id = "language",
                         title = stringResource(R.string.app_language),
-                        description = stringResource(R.string.app_language_description),
                         valueLabel = languageName,
                         icon = rememberVectorPainter(Icons.Outlined.Language),
                         menu = { anchorOffset ->
@@ -154,6 +156,7 @@ fun SettingsScreen(
                             )
                         },
                         onClick = { showLanguageMenu = true },
+                        menuExpanded = showLanguageMenu,
                     ),
                 ),
             ),
@@ -430,7 +433,11 @@ private fun SettingsNavigationRow(
         }
         Spacer(Modifier.width(12.dp))
         Icon(
-            imageVector = Icons.Outlined.ChevronRight,
+            imageVector = when {
+                entry.menu == null -> Icons.Outlined.ChevronRight
+                entry.menuExpanded -> Icons.Outlined.KeyboardArrowUp
+                else -> Icons.Outlined.KeyboardArrowDown
+            },
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )

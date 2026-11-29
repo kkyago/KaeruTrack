@@ -144,7 +144,6 @@ fun rememberSettingsSearchEntries(): List<SettingsSearchEntry> {
             page = SettingsPage.UPDATE,
             itemId = "auto_verify",
             title = stringResource(R.string.auto_verify),
-            description = stringResource(R.string.auto_verify_description),
         ),
         SettingsSearchEntry(
             page = SettingsPage.UPDATE,

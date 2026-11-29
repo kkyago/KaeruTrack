@@ -108,6 +108,7 @@ fun AppearanceScreen(
                         description = { Text(stringResource(R.string.default_open_tab_description)) },
                         valueLabel = tabLabel(currentTab),
                         onClick = { showTabMenu = true },
+                        menuExpanded = showTabMenu,
                         menu = { anchorOffset ->
                             ExpressiveSelectionMenu(
                                 expanded = showTabMenu,
@@ -126,6 +127,7 @@ fun AppearanceScreen(
                         description = { Text(stringResource(R.string.default_history_filter_description)) },
                         valueLabel = filterLabel(currentFilter),
                         onClick = { showFilterMenu = true },
+                        menuExpanded = showFilterMenu,
                         menu = { anchorOffset ->
                             ExpressiveSelectionMenu(
                                 expanded = showFilterMenu,
