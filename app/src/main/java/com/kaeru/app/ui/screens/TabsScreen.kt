@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -167,8 +169,7 @@ fun KaeruTabsScreen(
             e.printStackTrace()
         }
     }
-    val checkUpdatesEnabled by viewModel.checkUpdatesOnStart.collectAsState()
-    val hasUpdate = updateRelease != null && checkUpdatesEnabled
+    val hasUpdate = updateRelease != null
 
     LaunchedEffect(Unit) {
         val account = GoogleSignIn.getLastSignedInAccount(context)
@@ -188,7 +189,8 @@ fun KaeruTabsScreen(
                 userAvatar = localAvatar,
                 onAvatarClick = { showProfileDialog = true },
                 viewModel = viewModel,
-                visiblePackageCodes = historyList.map { it.code }
+                visiblePackageCodes = historyList.map { it.code },
+                showUpdateBadge = hasUpdate
             )
         },
         bottomBar = {
@@ -539,7 +541,7 @@ fun BackupSelectionDialog(
                         items(backups) { backup ->
                             Card(
                                 colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()

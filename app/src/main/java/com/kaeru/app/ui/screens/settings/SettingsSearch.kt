@@ -43,7 +43,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.kaeru.app.BuildConfig
 import com.kaeru.app.R
 
 /**
@@ -136,12 +135,6 @@ fun rememberSettingsSearchEntries(): List<SettingsSearchEntry> {
         ),
         SettingsSearchEntry(
             page = SettingsPage.UPDATE,
-            itemId = "current_version",
-            title = stringResource(R.string.settings_current_version),
-            description = stringResource(R.string.version_name, BuildConfig.VERSION_NAME),
-        ),
-        SettingsSearchEntry(
-            page = SettingsPage.UPDATE,
             itemId = "auto_verify",
             title = stringResource(R.string.auto_verify),
         ),
@@ -150,6 +143,18 @@ fun rememberSettingsSearchEntries(): List<SettingsSearchEntry> {
             itemId = "check_for_updates",
             title = stringResource(R.string.check_for_updates),
             description = stringResource(R.string.check_for_updates_description),
+        ),
+        SettingsSearchEntry(
+            page = SettingsPage.UPDATE,
+            itemId = "update_notifications",
+            title = stringResource(R.string.update_notifications),
+            description = stringResource(R.string.update_notifications_description),
+        ),
+        SettingsSearchEntry(
+            page = SettingsPage.UPDATE,
+            itemId = "share_apk",
+            title = stringResource(R.string.share_app_apk),
+            description = stringResource(R.string.share_app_apk_description),
         ),
         SettingsSearchEntry(
             page = SettingsPage.ABOUT,

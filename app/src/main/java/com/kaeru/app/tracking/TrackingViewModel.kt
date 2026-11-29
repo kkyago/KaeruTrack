@@ -155,6 +155,19 @@ class TrackingViewModel(
     fun toggleCheckUpdatesOnStart(enabled: Boolean) {
         _checkUpdatesOnStart.value = enabled
         prefs.edit().putBoolean("check_updates_start", enabled).apply()
+        val context = getApplication<Application>()
+        if (enabled) {
+            scheduleUpdateWorker(context)
+        } else {
+            WorkManager.getInstance(context).cancelUniqueWork("KaeruUpdateWorker")
+        }
+    }
+
+    private val _updateNotifications = MutableStateFlow(prefs.getBoolean("check_updates_notifications", true))
+    val updateNotifications: StateFlow<Boolean> = _updateNotifications.asStateFlow()
+    fun toggleUpdateNotifications(enabled: Boolean) {
+        _updateNotifications.value = enabled
+        prefs.edit().putBoolean("check_updates_notifications", enabled).apply()
     }
     var trackingResult by mutableStateOf<TrackingResponse?>(null)
     var isLoading by mutableStateOf(false)

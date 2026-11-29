@@ -65,7 +65,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -74,7 +73,6 @@ import com.kaeru.app.R
 import com.kaeru.app.data.utils.GithubRelease
 import com.kaeru.app.tracking.TrackingViewModel
 import com.kaeru.app.ui.components.ExpressiveSelectionMenu
-import com.kaeru.app.ui.components.ReleaseNotesCard
 import com.kaeru.app.ui.components.segmentedGroupShape
 import com.kaeru.app.ui.components.trackPressPosition
 
@@ -107,8 +105,6 @@ fun SettingsScreen(
     onSearchResultSelected: (SettingsPage, String?) -> Unit = { _, _ -> },
     updateRelease: GithubRelease?
 ) {
-    val uriHandler = LocalUriHandler.current
-    val checkUpdatesEnabled by viewModel.checkUpdatesOnStart.collectAsState()
     val activity = LocalActivity.current
     var showLanguageMenu by remember { mutableStateOf(false) }
     val appLanguage by viewModel.appLanguage.collectAsState()
@@ -185,6 +181,7 @@ fun SettingsScreen(
                             title = stringResource(R.string.settings_updater),
                             description = stringResource(R.string.settings_updater_description),
                             icon = painterResource(R.drawable.ic_update),
+                            badge = updateRelease != null,
                             onClick = onUpdaterClick,
                         ),
                     )
@@ -206,21 +203,6 @@ fun SettingsScreen(
                             onClick = onAboutClick,
                         ),
                     )
-                    updateRelease?.let { release ->
-                        if (checkUpdatesEnabled) {
-                            add(
-                                SettingsEntry(
-                                    id = "update",
-                                    title = stringResource(R.string.new_version_available),
-                                    description = stringResource(R.string.new_version_available_description),
-                                    valueLabel = release.tagName,
-                                    icon = painterResource(R.drawable.ic_update),
-                                    badge = true,
-                                    onClick = { uriHandler.openUri(release.htmlUrl) },
-                                ),
-                            )
-                        }
-                    }
                 },
             ),
         )
@@ -305,12 +287,6 @@ fun SettingsScreen(
                         query = normalizedQuery,
                         onResultSelected = onSearchResultClick,
                     )
-                }
-            }
-
-            if (updateRelease != null && checkUpdatesEnabled) {
-                item("release") {
-                    ReleaseNotesCard(release = updateRelease)
                 }
             }
         }

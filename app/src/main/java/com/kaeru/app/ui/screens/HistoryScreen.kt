@@ -387,7 +387,7 @@ fun HistoryCardNew(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-            else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f)
+            else MaterialTheme.colorScheme.surfaceContainerHigh
         ),
         border = if (isSelected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
     ) {

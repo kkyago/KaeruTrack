@@ -123,7 +123,7 @@ class MainActivity : ComponentActivity() {
                 KaeruThemeMode.DARK -> true
                 KaeruThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
-            var updateRelease by remember { mutableStateOf<GithubRelease?>(null) }
+            val updateRelease by trackingViewModel.updateRelease.collectAsState()
             val updateManager = remember { UpdateManager() }
             val checkUpdatesEnabled by trackingViewModel.checkUpdatesOnStart.collectAsState()
             val context = LocalContext.current
@@ -131,12 +131,16 @@ class MainActivity : ComponentActivity() {
             var showChangelog by rememberSaveable { mutableStateOf(false) }
             var showBatteryDialog by rememberSaveable { mutableStateOf(false) }
 
-            LaunchedEffect(Unit) {
+            // Re-runs when the preference changes, so turning automatic checks back on
+            // refreshes the badge and release card without an app restart.
+            LaunchedEffect(checkUpdatesEnabled) {
                 if (checkUpdatesEnabled) {
-                    updateRelease = updateManager.checkForUpdate()
-                } else {
-                    updateRelease = null
+                    TrackingViewModel.scheduleUpdateWorker(context)
+                    trackingViewModel.setUpdateRelease(updateManager.checkForUpdate())
                 }
+            }
+
+            LaunchedEffect(Unit) {
                 val lastSeenVersion = sharedPreferences.getString("last_seen_version", "") ?: ""
                 val currentVersion = BuildConfig.VERSION_NAME
                 if (lastSeenVersion != currentVersion) {
@@ -197,6 +201,7 @@ object Routes {
     const val THEME = "theme_screen"
     const val BACKUP = "backup_screen"
     const val UPDATE = "update_screen"
+    const val UPDATE_DETAILS = "update_details_screen"
     const val ABOUT = "about_screen"
 }
 
@@ -338,11 +343,25 @@ fun KaeruNavGraph(viewModel: TrackingViewModel, updateRelease: GithubRelease?) {
             UpdaterScreen(
                 viewModel = viewModel,
                 updateRelease = updateRelease,
+                onOpenDetails = {
+                    settingsHighlightId = null
+                    navController.navigate(Routes.UPDATE_DETAILS)
+                },
                 onBack = {
                     settingsHighlightId = null
                     navController.popBackStack()
                 },
                 highlightItemId = settingsHighlightId
+            )
+        }
+
+        composable(route = Routes.UPDATE_DETAILS) {
+            UpdateDetailsScreen(
+                viewModel = viewModel,
+                onBack = {
+                    settingsHighlightId = null
+                    navController.popBackStack()
+                }
             )
         }
 
@@ -375,7 +394,8 @@ fun TopAppBar(
     userAvatar: String?,
     viewModel: TrackingViewModel,
     visiblePackageCodes: List<String>,
-    onAvatarClick: () -> Unit
+    onAvatarClick: () -> Unit,
+    showUpdateBadge: Boolean = false
 ) {
     val selectedPackages by viewModel.selectedPackages.collectAsState()
     val isSelectionMode = selectedPackages.isNotEmpty()
@@ -499,25 +519,33 @@ fun TopAppBar(
                         IconButton(
                             onClick = onAvatarClick,
                         ) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = CircleShape,
-                                modifier = Modifier.size(26.dp)
+                            BadgedBox(
+                                badge = {
+                                    if (showUpdateBadge) {
+                                        Badge(containerColor = MaterialTheme.colorScheme.error)
+                                    }
+                                }
                             ) {
-                                if (!userAvatar.isNullOrEmpty()) {
-                                    AsyncImage(
-                                        model = userAvatar,
-                                        contentDescription = null,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
-                                } else {
-                                    Icon(
-                                        imageVector = Icons.Default.Person,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.padding(6.dp)
-                                    )
+                                Surface(
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = CircleShape,
+                                    modifier = Modifier.size(26.dp)
+                                ) {
+                                    if (!userAvatar.isNullOrEmpty()) {
+                                        AsyncImage(
+                                            model = userAvatar,
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Default.Person,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.padding(6.dp)
+                                        )
+                                    }
                                 }
                             }
                         }

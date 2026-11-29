@@ -30,7 +30,11 @@ import com.kaeru.app.data.utils.GithubRelease
 import com.kaeru.app.data.utils.UpdateManager
 import androidx.compose.ui.platform.LocalLocale
 
-private val markdownLinkRegex = Regex("(@[a-zA-Z0-9_-]+)|(https?://[\\w-]+(\\.[\\w-]+)+[\\w.,@?^=%&:/~+#-]*[\\w@?^=%&/~+#-])")
+private val markdownInlineRegex = Regex(
+    "\\*\\*(.+?)\\*\\*" +
+        "|(@[a-zA-Z0-9_-]+)" +
+        "|(https?://[\\w-]+(\\.[\\w-]+)+[\\w.,@?^=%&:/~+#-]*[\\w@?^=%&/~+#-])"
+)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -227,21 +231,28 @@ fun KaeruMarkdownText(text: String) {
 
                 val annotatedString = buildAnnotatedString {
                     var lastIndex = 0
-                    markdownLinkRegex.findAll(contentText).forEach { result ->
+                    markdownInlineRegex.findAll(contentText).forEach { result ->
                         append(contentText.substring(lastIndex, result.range.first))
 
                         val match = result.value
-                        val link = if (match.startsWith("@")) "https://github.com/${match.substring(1)}" else match
+                        val bold = result.groups[1]
+                        if (bold != null) {
+                            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                                append(bold.value)
+                            }
+                        } else {
+                            val link = if (match.startsWith("@")) "https://github.com/${match.substring(1)}" else match
 
-                        pushStringAnnotation(tag = "URL", annotation = link)
-                        withStyle(style = SpanStyle(
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = if (match.startsWith("@")) FontWeight.Bold else FontWeight.Normal,
-                            textDecoration = if (match.startsWith("@")) TextDecoration.None else TextDecoration.Underline
-                        )) {
-                            append(match)
+                            pushStringAnnotation(tag = "URL", annotation = link)
+                            withStyle(style = SpanStyle(
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = if (match.startsWith("@")) FontWeight.Bold else FontWeight.Normal,
+                                textDecoration = if (match.startsWith("@")) TextDecoration.None else TextDecoration.Underline
+                            )) {
+                                append(match)
+                            }
+                            pop()
                         }
-                        pop()
                         lastIndex = result.range.last + 1
                     }
                     append(contentText.substring(lastIndex))

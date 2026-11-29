@@ -65,7 +65,7 @@ val PaletteColors = listOf(
     ThemePalette("Blue Grey", Color(0xFF546E7A)),
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ThemeScreen(
     viewModel: TrackingViewModel,
@@ -80,17 +80,27 @@ fun ThemeScreen(
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_theme)) },
+            LargeFlexibleTopAppBar(
+                title = {
+                    Text(
+                        text = stringResource(R.string.settings_theme),
+                        fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight,
+                    )
+                },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = onBack,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
             )
         }
     ) { padding ->
@@ -513,11 +523,7 @@ fun ThemeMockupPortrait(
                                 .fillMaxWidth()
                                 .height(40.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(
-                                    MaterialTheme.colorScheme.surfaceContainerHigh.copy(
-                                        alpha = 0.6f
-                                    )
-                                )
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                 .padding(4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
