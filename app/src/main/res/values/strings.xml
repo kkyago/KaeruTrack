@@ -105,7 +105,7 @@
     <string name="unsupported_code_title">Unrecognized code</string>
     <string name="unsupported_code_desc">We couldn\'t identify the carrier for code: %1$s\n\nPlease check if the code is correct or if the carrier is already supported by the app.</string>
     <string name="settings_current_version">Current version</string>
-    <string name="home_history">History</string>
+    <string name="home_history">Saved</string>
     <string name="home_search">Search</string>
     <string name="home_profile">Profile</string>
     <string name="app_language">App language</string>
@@ -116,9 +116,9 @@
     <string name="swipe_to_delete">Swipe to delete</string>
     <string name="slim_nav_bar">Slim navigation bar</string>
     <string name="change_default_open_tab">Default start tab</string>
-    <string name="change_default_history_chip">Default history filter</string>
+    <string name="change_default_history_chip">Default saved filter</string>
     <string name="search_tab_label">Search</string>
-    <string name="history_tab_label">History</string>
+    <string name="history_tab_label">Saved</string>
     <string name="profile_tab_label">Profile</string>
     <string name="theme">Theme</string>
     <string name="theme_description">Colors, palette and dark mode</string>
@@ -129,6 +129,8 @@
     <string name="days_ago">For %1$s days</string>
     <string name="empty_screen_title">It seems kinda empty here...</string>
     <string name="empty_screen_description">No packages yet</string>
+    <string name="add_package">Add package</string>
+    <string name="track_first_package">Track your first package</string>
     <string name="cpf_only_numbers">CPF (numbers only)</string>
     <string name="cpf_incorrect_title">Incorrect CPF</string>
     <string name="cpf_necessary_title">CPF Required</string>
@@ -205,11 +207,11 @@
     <string name="swipe_to_delete_description">Remove a package by swiping it</string>
     <string name="slim_nav_bar_description">Remove labels from the navigation bar</string>
     <string name="floating_nav_bar">Floating navigation bar</string>
-    <string name="floating_nav_bar_description">Show a floating bar above the system navigation area. It has History and Statistics, plus a separate Search button.</string>
+    <string name="floating_nav_bar_description">Show a floating bar above the system navigation area. It has Saved, Statistics and Settings.</string>
     <string name="floating_top_bar">Floating top bar</string>
     <string name="floating_top_bar_description">Show the top bar as separate floating rounded buttons instead of a bar attached to the top of the screen.</string>
     <string name="default_open_tab_description">Choose which tab opens when the app starts</string>
-    <string name="default_history_filter_description">Choose which filter History opens with</string>
+    <string name="default_history_filter_description">Choose which filter Saved opens with</string>
     <string name="backup_action_description">Save your packages and profile to a file</string>
     <string name="restore_action_description">Restore your packages and profile from a file</string>
     <string name="check_for_updates_description">Search GitHub for a newer release</string>

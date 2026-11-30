@@ -212,11 +212,19 @@ class TrackingViewModel(
     }
 
     private val _defaultOpenTab = MutableStateFlow(
-        AppDestinations.valueOf(prefs.getString("default_tab", AppDestinations.SEARCH.name) ?: AppDestinations.SEARCH.name)
+        runCatching {
+            AppDestinations.valueOf(
+                prefs.getString("default_tab", AppDestinations.HISTORY.name)
+                    ?: AppDestinations.HISTORY.name
+            )
+        }.getOrDefault(AppDestinations.HISTORY).let { tab ->
+            if (tab == AppDestinations.SETTINGS) AppDestinations.HISTORY else tab
+        }
     )
     val defaultOpenTab: StateFlow<AppDestinations> = _defaultOpenTab.asStateFlow()
 
     fun setDefaultTab(tab: AppDestinations) {
+        if (tab == AppDestinations.SETTINGS) return
         _defaultOpenTab.value = tab
         prefs.edit().putString("default_tab", tab.name).apply()
     }

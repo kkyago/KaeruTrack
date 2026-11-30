@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
@@ -34,6 +35,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign.Companion.Center
 import com.kaeru.app.tracking.utils.DateUtils
+import com.kaeru.app.ui.components.AddPackageSheet
 import com.kaeru.app.ui.components.LocalFloatingBottomBarInset
 import com.kaeru.app.ui.components.LocalFloatingTopBarInset
 import com.kaeru.app.ui.components.TransitCalendarDialog
@@ -75,7 +77,8 @@ fun HistoryScreen(
     viewModel: TrackingViewModel,
     currentFilter: TrackingFilter,
     onFilterChange: (TrackingFilter) -> Unit,
-    onNavigateToResult: (String) -> Unit
+    onNavigateToResult: (String) -> Unit,
+    onTrackPackage: (String, String) -> Unit
 ) {
     val history by viewModel.historyList.collectAsState()
     var sortType by rememberEnumPreference("PREF_SORT_TYPE", OrderType.LAST_UPDATED)
@@ -126,6 +129,9 @@ fun HistoryScreen(
             }
         }
     }
+    val inTransitCount = remember(history) { history.count { !it.lastStatus.isDeliveredStatus() } }
+    val deliveredCount = remember(history) { history.count { it.lastStatus.isDeliveredStatus() } }
+    val allCount = history.size
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val isSwipeEnabled by viewModel.isSwipeToDeleteEnabled.collectAsState()
@@ -136,6 +142,7 @@ fun HistoryScreen(
     val showScrollToTopFab by remember {
         derivedStateOf { listState.firstVisibleItemIndex > 1 }
     }
+    var showAddSheet by remember { mutableStateOf(false) }
 
     BackHandler(enabled = isSelectionMode) {
         viewModel.clearSelection()
@@ -163,26 +170,43 @@ fun HistoryScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         containerColor = Color.Transparent,
         floatingActionButton = {
-            AnimatedVisibility(
-                visible = showScrollToTopFab && !isSelectionMode,
-                enter = fadeIn() + scaleIn(),
-                exit = fadeOut() + scaleOut(),
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.padding(bottom = LocalFloatingBottomBarInset.current)
             ) {
-                FloatingActionButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            listState.animateScrollToItem(0)
-                        }
-                    },
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                AnimatedVisibility(
+                    visible = showScrollToTopFab && !isSelectionMode,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut()
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowUp,
-                        contentDescription = null
-                    )
+                    SmallFloatingActionButton(
+                        onClick = {
+                            coroutineScope.launch {
+                                listState.animateScrollToItem(0)
+                            }
+                        },
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowUp,
+                            contentDescription = null
+                        )
+                    }
                 }
+                ExtendedFloatingActionButton(
+                    onClick = { showAddSheet = true },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null
+                        )
+                    },
+                    text = { Text(stringResource(R.string.add_package)) },
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
             }
         }
     ) { paddingValues ->
@@ -211,21 +235,24 @@ fun HistoryScreen(
                             selected = currentFilter == TrackingFilter.IN_TRANSIT,
                             onClick = { onFilterChange(TrackingFilter.IN_TRANSIT) },
                             label = stringResource(R.string.in_transit_label),
-                            icon = Icons.Outlined.LocalShipping
+                            icon = Icons.Outlined.LocalShipping,
+                            count = inTransitCount
                         )
 
                         AnimatedFilterChip(
                             selected = currentFilter == TrackingFilter.DELIVERED,
                             onClick = { onFilterChange(TrackingFilter.DELIVERED) },
                             label = stringResource(R.string.delivered_label),
-                            icon = Icons.Default.CheckCircle
+                            icon = Icons.Default.CheckCircle,
+                            count = deliveredCount
                         )
 
                         AnimatedFilterChip(
                             selected = currentFilter == TrackingFilter.ALL,
                             onClick = { onFilterChange(TrackingFilter.ALL) },
                             label = stringResource(R.string.all_label),
-                            icon = Icons.Default.CheckCircle
+                            icon = Icons.Default.CheckCircle,
+                            count = allCount
                         )
                     }
                     LibrarySearchHeader(
@@ -265,7 +292,12 @@ fun HistoryScreen(
                     EmptyHistoryState(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .fillParentMaxHeight(1f)
+                            .fillParentMaxHeight(1f),
+                        onTrackClick = if (history.isEmpty()) {
+                            { showAddSheet = true }
+                        } else {
+                            null
+                        }
                     )
                 }
             } else {
@@ -332,6 +364,16 @@ fun HistoryScreen(
                 }
             }
         }
+    }
+
+    if (showAddSheet) {
+        AddPackageSheet(
+            onDismiss = { showAddSheet = false },
+            onTrack = { code, carrier ->
+                showAddSheet = false
+                onTrackPackage(code, carrier)
+            }
+        )
     }
 }
 
@@ -573,7 +615,10 @@ fun SwipeToDeleteIcon(state: SwipeToDismissBoxState) {
 }
 
 @Composable
-fun EmptyHistoryState(modifier: Modifier = Modifier) {
+fun EmptyHistoryState(
+    modifier: Modifier = Modifier,
+    onTrackClick: (() -> Unit)? = null
+) {
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -600,5 +645,17 @@ fun EmptyHistoryState(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
+        if (onTrackClick != null) {
+            Spacer(modifier = Modifier.height(24.dp))
+            FilledTonalButton(onClick = onTrackClick) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.track_first_package))
+            }
+        }
     }
 }

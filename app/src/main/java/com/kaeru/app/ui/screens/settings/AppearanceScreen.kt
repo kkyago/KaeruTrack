@@ -164,7 +164,7 @@ fun AppearanceScreen(
                             ExpressiveSelectionMenu(
                                 expanded = showTabMenu,
                                 onDismissRequest = { showTabMenu = false },
-                                options = AppDestinations.entries,
+                                options = AppDestinations.entries.filter { it != AppDestinations.SETTINGS },
                                 selectedOption = currentTab,
                                 onOptionSelected = { viewModel.setDefaultTab(it) },
                                 optionLabel = { tabLabel(it) },
@@ -199,9 +199,9 @@ fun AppearanceScreen(
 
 @Composable
 private fun tabLabel(destination: AppDestinations): String = when (destination) {
-    AppDestinations.SEARCH -> stringResource(R.string.search_tab_label)
     AppDestinations.HISTORY -> stringResource(R.string.history_tab_label)
     AppDestinations.CHARTS -> stringResource(R.string.home_stats)
+    AppDestinations.SETTINGS -> stringResource(R.string.settings)
 }
 
 @Composable

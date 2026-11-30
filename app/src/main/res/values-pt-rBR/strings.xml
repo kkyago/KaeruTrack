@@ -102,7 +102,7 @@
     <string name="unsupported_code_title">Código não reconhecido</string>
     <string name="unsupported_code_desc">Não conseguimos identificar a transportadora para o código: %1$s\n\nVerifique se o código está correto ou se a transportadora já é suportada pelo app.</string>
     <string name="settings_current_version">Versão atual</string>
-    <string name="home_history">Histórico</string>
+    <string name="home_history">Salvas</string>
     <string name="home_search">Pesquisa</string>
     <string name="home_profile">Perfil</string>
     <string name="app_language">Idioma</string>
@@ -113,9 +113,9 @@
     <string name="swipe_to_delete">Deslizar para excluir</string>
     <string name="slim_nav_bar">Barra de navegação compacta</string>
     <string name="change_default_open_tab">Aba inicial padrão</string>
-    <string name="change_default_history_chip">Filtro padrão do histórico</string>
+    <string name="change_default_history_chip">Filtro padrão de salvas</string>
     <string name="search_tab_label">Pesquisar</string>
-    <string name="history_tab_label">Histórico</string>
+    <string name="history_tab_label">Salvas</string>
     <string name="profile_tab_label">Perfil</string>
     <string name="theme">Tema</string>
     <string name="theme_description">Cores, paleta e modo escuro</string>
@@ -126,6 +126,8 @@
     <string name="days_ago">há %1$s dias</string>
     <string name="empty_screen_title">Parece meio vazio aqui...</string>
     <string name="empty_screen_description">Ainda sem encomendas</string>
+    <string name="add_package">Adicionar encomenda</string>
+    <string name="track_first_package">Rastrear primeira encomenda</string>
     <string name="cpf_only_numbers">CPF (apenas números)</string>
     <string name="cpf_incorrect_title">CPF Incorreto</string>
     <string name="cpf_necessary_title">CPF Necessário</string>
@@ -200,11 +202,11 @@
     <string name="swipe_to_delete_description">Remova uma encomenda deslizando</string>
     <string name="slim_nav_bar_description">Remove os rótulos da barra de navegação</string>
     <string name="floating_nav_bar">Barra de navegação flutuante</string>
-    <string name="floating_nav_bar_description">Mostra uma barra flutuante acima da área de navegação do sistema. Ela tem Histórico e Estatísticas, além de um botão de Pesquisa separado.</string>
+    <string name="floating_nav_bar_description">Mostra uma barra flutuante acima da área de navegação do sistema. Ela tem Salvas, Estatísticas e Configurações.</string>
     <string name="floating_top_bar">Barra superior flutuante</string>
     <string name="floating_top_bar_description">Mostra a barra superior como botões arredondados flutuantes separados, em vez de uma barra presa ao topo da tela.</string>
     <string name="default_open_tab_description">Escolha qual aba abre ao iniciar o app</string>
-    <string name="default_history_filter_description">Escolha com qual filtro o histórico abre</string>
+    <string name="default_history_filter_description">Escolha com qual filtro Salvas abre</string>
     <string name="backup_action_description">Salve suas encomendas e perfil em um arquivo</string>
     <string name="restore_action_description">Restaure suas encomendas e perfil de um arquivo</string>
     <string name="check_for_updates_description">Procure no GitHub uma versão mais recente</string>

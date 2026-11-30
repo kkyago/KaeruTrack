@@ -12,17 +12,17 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.MenuItemShapes
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,18 +31,20 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
+/** Cantos arredondados do menu e da opção selecionada, usados em todo o componente. */
+private val MenuContainerShape = RoundedCornerShape(24.dp)
+private val MenuItemShape = RoundedCornerShape(16.dp)
+
 /**
- * Equivalente ao ExpressiveSelectionMenu do Metrolist: popup sem container próprio,
- * com o grupo desenhando os cantos do Material 3 Expressive e o item selecionado
- * usando o shape de seleção. O anchorOffset é a posição do toque, então o menu
- * nasce no mesmo ponto do dedo.
+ * Equivalente ao ExpressiveSelectionMenu do Metrolist: popup com cantos arredondados
+ * e o grupo desenhando os cantos do Material 3 Expressive. O anchorOffset é a posição
+ * do toque, então o menu nasce no mesmo ponto do dedo.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -55,6 +57,11 @@ fun <T> BoxScope.ExpressiveSelectionMenu(
     optionLabel: @Composable (T) -> String,
     anchorOffset: IntOffset = IntOffset.Zero,
 ) {
+    // Mesmo tom do container padrão dos itens (StandardMenuTokens.ContainerColor):
+    // assim os itens não selecionados ficam chapados no menu e só a opção
+    // selecionada ganha o pill arredondado.
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+
     Box(
         Modifier.matchParentSize().layout { measurable, constraints ->
             val placeable = measurable.measure(Constraints())
@@ -63,10 +70,19 @@ fun <T> BoxScope.ExpressiveSelectionMenu(
             }
         },
     ) {
-        DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismissRequest) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = onDismissRequest,
+            shape = MenuContainerShape,
+            containerColor = containerColor,
+        ) {
             val scrollState = rememberScrollState()
             DropdownMenuGroup(
-                shapes = MenuDefaults.groupShape(0, 1),
+                shapes = MenuDefaults.groupShapes(
+                    shape = MenuContainerShape,
+                    inactiveShape = MenuContainerShape,
+                ),
+                containerColor = containerColor,
                 modifier = Modifier
                     .heightIn(max = 480.dp)
                     .verticalScroll(scrollState),
@@ -79,7 +95,10 @@ fun <T> BoxScope.ExpressiveSelectionMenu(
                             onDismissRequest()
                         },
                         text = { Text(optionLabel(option)) },
-                        shapes = groupedMenuItemShapes(index, options.size),
+                        shapes = MenuDefaults.itemShapes(
+                            shape = MenuItemShape,
+                            selectedShape = MenuContainerShape,
+                        ),
                         selectedLeadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Check,
@@ -92,38 +111,6 @@ fun <T> BoxScope.ExpressiveSelectionMenu(
             }
         }
     }
-}
-
-/**
- * Equivalente ao groupedMenuItemShapes do Metrolist: pega o shape do item no
- * MenuDefaults e alinha os cantos externos com o shape do grupo.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun groupedMenuItemShapes(
-    index: Int,
-    count: Int,
-    groupIndex: Int = 0,
-    groupCount: Int = 1,
-): MenuItemShapes {
-    val shapes = MenuDefaults.itemShape(index, count)
-    val group = MenuDefaults.groupShape(groupIndex, groupCount).shape
-    return shapes.copy(shape = matchMenuGroupCorners(shapes.shape, group, index, count))
-}
-
-private fun matchMenuGroupCorners(
-    item: Shape,
-    group: Shape,
-    index: Int,
-    count: Int,
-): Shape {
-    if (item !is CornerBasedShape || group !is CornerBasedShape) return item
-    return item.copy(
-        topStart = if (index == 0) group.topStart else item.topStart,
-        topEnd = if (index == 0) group.topEnd else item.topEnd,
-        bottomStart = if (index == count - 1) group.bottomStart else item.bottomStart,
-        bottomEnd = if (index == count - 1) group.bottomEnd else item.bottomEnd,
-    )
 }
 
 /**

@@ -29,7 +29,8 @@ fun AnimatedFilterChip(
     selected: Boolean,
     onClick: () -> Unit,
     label: String,
-    icon: ImageVector
+    icon: ImageVector,
+    count: Int? = null
 ) {
     val containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer
     val contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
@@ -62,7 +63,19 @@ fun AnimatedFilterChip(
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
-                ))
+                )
+            )
+            if (selected && count != null) {
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = if (count > 99) "99+" else count.toString(),
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp
+                    ),
+                    color = contentColor.copy(alpha = 0.7f)
+                )
+            }
         }
     }
 }

@@ -16,19 +16,17 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -36,7 +34,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -383,21 +380,19 @@ enum class AppDestinations(
     val label: Int,
     val icon: Any,
 ) {
-    HISTORY(R.string.home_history, Icons.Outlined.History),
-    SEARCH(R.string.home_search, Icons.Default.Search),
+    HISTORY(R.string.home_history, Icons.Filled.Bookmark),
     CHARTS(R.string.home_stats, R.drawable.ic_charts),
+    SETTINGS(R.string.settings, Icons.Filled.Settings),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopAppBar(
     currentTab: AppDestinations,
-    packageCount: Int,
     userAvatar: String?,
     viewModel: TrackingViewModel,
     visiblePackageCodes: List<String>,
     onAvatarClick: () -> Unit,
-    showUpdateBadge: Boolean = false,
     floating: Boolean = false,
     modifier: Modifier = Modifier
 ) {
@@ -475,10 +470,9 @@ fun TopAppBar(
         } else {
 
             val title = when (currentTab) {
-                AppDestinations.SEARCH -> stringResource(R.string.search_tab_label)
                 AppDestinations.HISTORY -> stringResource(R.string.packages)
                 AppDestinations.CHARTS -> stringResource(R.string.home_stats)
-                else -> "Kaeru"
+                AppDestinations.SETTINGS -> stringResource(R.string.settings)
             }
 
             if (floating) {
@@ -493,10 +487,7 @@ fun TopAppBar(
                     actions = {
                         FloatingTopBarAction(onClick = onAvatarClick) {
                             TopBarProfileAction(
-                                currentTab = currentTab,
-                                packageCount = packageCount,
                                 userAvatar = userAvatar,
-                                showUpdateBadge = showUpdateBadge,
                                 avatarSize = 32.dp
                             )
                         }
@@ -518,10 +509,7 @@ fun TopAppBar(
                     actions = {
                         IconButton(onClick = onAvatarClick) {
                             TopBarProfileAction(
-                                currentTab = currentTab,
-                                packageCount = packageCount,
                                 userAvatar = userAvatar,
-                                showUpdateBadge = showUpdateBadge,
                                 avatarSize = 26.dp
                             )
                         }
@@ -534,61 +522,28 @@ fun TopAppBar(
 
 @Composable
 private fun TopBarProfileAction(
-    currentTab: AppDestinations,
-    packageCount: Int,
     userAvatar: String?,
-    showUpdateBadge: Boolean,
     avatarSize: androidx.compose.ui.unit.Dp
 ) {
-    if (currentTab == AppDestinations.HISTORY && packageCount > 0) {
-        Surface(
-            color = MaterialTheme.colorScheme.primary,
-            shape = CircleShape,
-            modifier = Modifier
-                .height(26.dp)
-                .widthIn(min = 26.dp)
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.padding(horizontal = 8.dp)
-            ) {
-                Text(
-                    if (packageCount > 99) "99+" else packageCount.toString(),
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = if (packageCount > 99) 9.sp else 12.sp
-                )
-            }
-        }
-    } else {
-        BadgedBox(
-            badge = {
-                if (showUpdateBadge) {
-                    Badge(containerColor = MaterialTheme.colorScheme.error)
-                }
-            }
-        ) {
-            Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = CircleShape,
-                modifier = Modifier.size(avatarSize)
-            ) {
-                if (!userAvatar.isNullOrEmpty()) {
-                    AsyncImage(
-                        model = userAvatar,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.Person,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(if (avatarSize > 26.dp) 7.dp else 6.dp)
-                    )
-                }
-            }
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = CircleShape,
+        modifier = Modifier.size(avatarSize)
+    ) {
+        if (!userAvatar.isNullOrEmpty()) {
+            AsyncImage(
+                model = userAvatar,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Default.Person,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(if (avatarSize > 26.dp) 7.dp else 6.dp)
+            )
         }
     }
 }

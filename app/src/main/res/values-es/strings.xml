@@ -102,7 +102,7 @@
     <string name="unsupported_code_title">Código no reconocido</string>
     <string name="unsupported_code_desc">No pudimos identificar la empresa de transporte para el código: %1$s\n\nVerifica si el código es correcto o si el servicio ya es compatible con la app.</string>
     <string name="settings_current_version">Versión actual</string>
-    <string name="home_history">Historial</string>
+    <string name="home_history">Guardados</string>
     <string name="home_search">Buscar</string>
     <string name="home_profile">Perfil</string>
     <string name="app_language">Idioma</string>
@@ -113,9 +113,9 @@
     <string name="swipe_to_delete">Deslizar para eliminar</string>
     <string name="slim_nav_bar">Barra de navegación compacta</string>
     <string name="change_default_open_tab">Pestaña inicial predeterminada</string>
-    <string name="change_default_history_chip">Filtro predeterminado del historial</string>
+    <string name="change_default_history_chip">Filtro predeterminado de guardados</string>
     <string name="search_tab_label">Buscar</string>
-    <string name="history_tab_label">Historial</string>
+    <string name="history_tab_label">Guardados</string>
     <string name="profile_tab_label">Perfil</string>
     <string name="theme">Tema</string>
     <string name="theme_description">Colores, paleta y modo oscuro</string>
@@ -126,6 +126,8 @@
     <string name="days_ago">hace %1$s días</string>
     <string name="empty_screen_title">Parece un poco vacío aquí...</string>
     <string name="empty_screen_description">Aún no hay paquetes</string>
+    <string name="add_package">Agregar paquete</string>
+    <string name="track_first_package">Rastrea tu primer paquete</string>
     <string name="cpf_only_numbers">CPF (solo números)</string>
     <string name="cpf_incorrect_title">CPF incorrecto</string>
     <string name="cpf_necessary_title">CPF requerido</string>
@@ -200,11 +202,11 @@
     <string name="swipe_to_delete_description">Elimina un paquete deslizándolo</string>
     <string name="slim_nav_bar_description">Quita las etiquetas de la barra de navegación</string>
     <string name="floating_nav_bar">Barra de navegación flotante</string>
-    <string name="floating_nav_bar_description">Muestra una barra flotante sobre el área de navegación del sistema. Tiene Historial y Estadísticas, además de un botón de Búsqueda separado.</string>
+    <string name="floating_nav_bar_description">Muestra una barra flotante sobre el área de navegación del sistema. Tiene Guardados, Estadísticas y Configuraciones.</string>
     <string name="floating_top_bar">Barra superior flotante</string>
     <string name="floating_top_bar_description">Muestra la barra superior como botones redondeados flotantes separados, en lugar de una barra fija en la parte superior de la pantalla.</string>
     <string name="default_open_tab_description">Elige qué pestaña se abre al iniciar la app</string>
-    <string name="default_history_filter_description">Elige con qué filtro se abre el historial</string>
+    <string name="default_history_filter_description">Elige con qué filtro se abre Guardados</string>
     <string name="backup_action_description">Guarda tus paquetes y perfil en un archivo</string>
     <string name="restore_action_description">Restaura tus paquetes y perfil desde un archivo</string>
     <string name="check_for_updates_description">Busca en GitHub una versión más reciente</string>

@@ -117,14 +117,6 @@ fun KaeruTabsScreen(
     val defaultFilter by viewModel.defaultHistoryFilter.collectAsState()
     var currentFilter by rememberSaveable(defaultFilter) { mutableStateOf(defaultFilter) }
 
-    val filteredCount = remember(historyList, currentFilter) {
-        when (currentFilter) {
-            TrackingFilter.IN_TRANSIT -> historyList.count { !it.lastStatus.isDeliveredStatus() }
-            TrackingFilter.DELIVERED -> historyList.count { it.lastStatus.isDeliveredStatus() }
-            TrackingFilter.ALL -> historyList.size
-        }
-    }
-
     var showProfileDialog by remember { mutableStateOf(false) }
     var showEditDialog by remember { mutableStateOf(false) }
 
@@ -195,12 +187,10 @@ fun KaeruTabsScreen(
             if (!floatingTopBar) {
                 TopAppBar(
                     currentTab = currentTab,
-                    packageCount = filteredCount,
                     userAvatar = localAvatar,
                     onAvatarClick = { showProfileDialog = true },
                     viewModel = viewModel,
-                    visiblePackageCodes = historyList.map { it.code },
-                    showUpdateBadge = hasUpdate
+                    visiblePackageCodes = historyList.map { it.code }
                 )
             }
         },
@@ -210,13 +200,32 @@ fun KaeruTabsScreen(
                     AppDestinations.entries.forEach { destination ->
                         NavigationBarItem(
                             selected = destination == currentTab,
-                            onClick = { currentTab = destination },
+                            onClick = {
+                                if (destination == AppDestinations.SETTINGS) {
+                                    onNavigateToSettings()
+                                } else {
+                                    currentTab = destination
+                                }
+                            },
                             label = if (isSlimNav) null else { { Text(stringResource(destination.label)) }},
                             alwaysShowLabel = !isSlimNav,
                             icon = {
-                                when (val icon = destination.icon) {
-                                    is ImageVector -> Icon(imageVector = icon, contentDescription = null)
-                                    is Int -> Icon(painter = painterResource(id = icon), contentDescription = null)
+                                val iconContent: @Composable () -> Unit = {
+                                    when (val icon = destination.icon) {
+                                        is ImageVector -> Icon(imageVector = icon, contentDescription = null)
+                                        is Int -> Icon(painter = painterResource(id = icon), contentDescription = null)
+                                    }
+                                }
+                                if (destination == AppDestinations.SETTINGS && hasUpdate) {
+                                    BadgedBox(
+                                        badge = {
+                                            Badge(containerColor = MaterialTheme.colorScheme.error)
+                                        }
+                                    ) {
+                                        iconContent()
+                                    }
+                                } else {
+                                    iconContent()
                                 }
                             }
                         )
@@ -255,11 +264,12 @@ fun KaeruTabsScreen(
                             viewModel = viewModel,
                             currentFilter = currentFilter,
                             onFilterChange = { newFilter -> currentFilter = newFilter },
-                            onNavigateToResult = { code -> onNavigateToResult(code, "Auto") }
+                            onNavigateToResult = { code -> onNavigateToResult(code, "Auto") },
+                            onTrackPackage = onNavigateToResult
                         )
                     }
-                    AppDestinations.SEARCH -> SearchScreen(onNavigateToResult = onNavigateToResult)
                     AppDestinations.CHARTS -> StatisticsScreen(viewModel = viewModel)
+                    AppDestinations.SETTINGS -> Unit
                 }
             }
             }
@@ -269,12 +279,10 @@ fun KaeruTabsScreen(
         if (floatingTopBar) {
             TopAppBar(
                 currentTab = currentTab,
-                packageCount = filteredCount,
                 userAvatar = localAvatar,
                 onAvatarClick = { showProfileDialog = true },
                 viewModel = viewModel,
                 visiblePackageCodes = historyList.map { it.code },
-                showUpdateBadge = hasUpdate,
                 floating = true,
                 modifier = Modifier.align(Alignment.TopCenter)
             )
@@ -283,8 +291,15 @@ fun KaeruTabsScreen(
         if (floatingNavBar) {
             FloatingNavigationBar(
                 currentTab = currentTab,
-                onSelect = { currentTab = it },
-                modifier = Modifier.align(Alignment.BottomCenter)
+                onSelect = {
+                    if (it == AppDestinations.SETTINGS) {
+                        onNavigateToSettings()
+                    } else {
+                        currentTab = it
+                    }
+                },
+                modifier = Modifier.align(Alignment.BottomCenter),
+                showSettingsBadge = hasUpdate
             )
         }
     }
@@ -335,8 +350,6 @@ fun KaeruTabsScreen(
                 showProfileDialog = false
                 showEditDialog = true
             },
-            onSettingsClick = onNavigateToSettings,
-            showUpdateBadge = hasUpdate,
         )
     }
 

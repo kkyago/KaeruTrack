@@ -26,13 +26,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -61,7 +59,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -101,8 +98,6 @@ fun ProfileDialog(
     onViewHistory: () -> Unit,
     onPhotoClick: () -> Unit,
     onEditProfileClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    showUpdateBadge: Boolean = false,
 ) {
     val dismissal = remember { AccountMenuDismissal() }
     val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
@@ -157,8 +152,6 @@ fun ProfileDialog(
                     onViewHistory = onViewHistory,
                     onPhotoClick = onPhotoClick,
                     onEditProfileClick = onEditProfileClick,
-                    onSettingsClick = onSettingsClick,
-                    showUpdateBadge = showUpdateBadge,
                     modifier = Modifier.padding(14.dp),
                 )
             }
@@ -218,8 +211,6 @@ private fun AccountMenuContent(
     onViewHistory: () -> Unit,
     onPhotoClick: () -> Unit,
     onEditProfileClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    showUpdateBadge: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -264,17 +255,6 @@ private fun AccountMenuContent(
                 first = false,
                 last = true,
                 onClick = { onDismiss(onViewHistory) },
-            )
-        }
-
-        AccountMenuGroup(Modifier.expressiveEntrance(2)) {
-            AccountMenuRow(
-                title = stringResource(R.string.settings),
-                icon = rememberVectorPainter(Icons.Outlined.Settings),
-                first = true,
-                last = true,
-                badge = showUpdateBadge,
-                onClick = { onDismiss(onSettingsClick) },
             )
         }
 
@@ -452,7 +432,6 @@ private fun AccountMenuRow(
     first: Boolean,
     last: Boolean,
     onClick: () -> Unit,
-    badge: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
@@ -490,13 +469,5 @@ private fun AccountMenuRow(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
-        if (badge) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.error),
-            )
-        }
     }
 }
