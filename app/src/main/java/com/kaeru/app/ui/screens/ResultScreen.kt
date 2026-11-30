@@ -69,6 +69,7 @@ fun ResultScreen(
     val isSaved = savedItem != null
     val toolbarTitle = savedItem?.description?.ifBlank { stringResource(R.string.tracking) } ?: stringResource(R.string.tracking)
     var showEditDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
     var tempName by remember { mutableStateOf(savedItem?.description ?: "") }
 
     LaunchedEffect(trackingCode) {
@@ -180,10 +181,7 @@ fun ResultScreen(
                             IconButton(onClick = { showEditDialog = true }) {
                                 Icon(Icons.Outlined.Edit, contentDescription = null)
                             }
-                            IconButton(onClick = {
-                                viewModel.deleteTracking(trackingCode)
-                                Toast.makeText(context,removedMessage, Toast.LENGTH_SHORT).show()
-                            }) {
+                            IconButton(onClick = { showDeleteDialog = true }) {
                                 Icon(
                                     Icons.Default.Delete,
                                     contentDescription = null,
@@ -221,6 +219,31 @@ fun ResultScreen(
                                     TextButton(onClick = { showEditDialog = false }) { Text(
                                         stringResource(R.string.cancel)
                                     ) }
+                                }
+                            )
+                        }
+                        if (showDeleteDialog) {
+                            AlertDialog(
+                                onDismissRequest = { showDeleteDialog = false },
+                                title = { Text(stringResource(R.string.delete_package_title)) },
+                                text = { Text(stringResource(R.string.delete_package_confirmation)) },
+                                confirmButton = {
+                                    Button(
+                                        onClick = {
+                                            viewModel.deleteTracking(trackingCode)
+                                            Toast.makeText(context, removedMessage, Toast.LENGTH_SHORT).show()
+                                            showDeleteDialog = false
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.error,
+                                            contentColor = MaterialTheme.colorScheme.onError
+                                        )
+                                    ) { Text(stringResource(R.string.delete)) }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showDeleteDialog = false }) {
+                                        Text(stringResource(R.string.cancel))
+                                    }
                                 }
                             )
                         }

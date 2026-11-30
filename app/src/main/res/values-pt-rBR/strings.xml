@@ -109,6 +109,8 @@
     <string name="system_default">Padrão do sistema</string>
     <string name="in_transit_label">Em trânsito</string>
     <string name="delivered_label">Entregues</string>
+    <string name="transit_time">Tempo em Trânsito</string>
+    <string name="delivered_at">Entregue em</string>
     <string name="all_label">Todos</string>
     <string name="swipe_to_delete">Deslizar para excluir</string>
     <string name="slim_nav_bar">Barra de navegação compacta</string>
@@ -122,6 +124,9 @@
     <string name="themes_and_appearance">Aparência</string>
     <string name="appearance">Aparência</string>
     <string name="deleted_order">Encomenda apagada</string>
+    <string name="delete">Apagar</string>
+    <string name="delete_package_title">Apagar encomenda?</string>
+    <string name="delete_package_confirmation">Esta encomenda será removida das suas encomendas salvas. Não dá para desfazer.</string>
     <string name="undo_action">Desfazer</string>
     <string name="days_ago">há %1$s dias</string>
     <string name="empty_screen_title">Parece meio vazio aqui...</string>

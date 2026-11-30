@@ -23,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -87,26 +88,35 @@ fun <T> BoxScope.ExpressiveSelectionMenu(
                     .heightIn(max = 480.dp)
                     .verticalScroll(scrollState),
             ) {
-                options.forEachIndexed { index, option ->
-                    DropdownMenuItem(
-                        selected = option == selectedOption,
-                        onClick = {
-                            onOptionSelected(option)
-                            onDismissRequest()
-                        },
-                        text = { Text(optionLabel(option)) },
-                        shapes = MenuDefaults.itemShapes(
+                options.forEach { option ->
+                    val onClick = {
+                        onOptionSelected(option)
+                        onDismissRequest()
+                    }
+                    if (selectedOption == null) {
+                        DropdownMenuItem(
+                            onClick = onClick,
+                            text = { Text(optionLabel(option)) },
                             shape = MenuItemShape,
-                            selectedShape = MenuContainerShape,
-                        ),
-                        selectedLeadingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(MenuDefaults.LeadingIconSize),
-                            )
-                        },
-                    )
+                        )
+                    } else {
+                        SelectableDropdownMenuItem(
+                            selected = option == selectedOption,
+                            onClick = onClick,
+                            text = { Text(optionLabel(option)) },
+                            shapes = MenuDefaults.itemShapes(
+                                shape = MenuItemShape,
+                                selectedShape = MenuContainerShape,
+                            ),
+                            selectedLeadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                )
+                            },
+                        )
+                    }
                 }
             }
         }

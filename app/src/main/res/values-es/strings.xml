@@ -109,6 +109,8 @@
     <string name="system_default">Predeterminado del sistema</string>
     <string name="in_transit_label">En tránsito</string>
     <string name="delivered_label">Entregados</string>
+    <string name="transit_time">Tiempo en tránsito</string>
+    <string name="delivered_at">Entregado el</string>
     <string name="all_label">Todos</string>
     <string name="swipe_to_delete">Deslizar para eliminar</string>
     <string name="slim_nav_bar">Barra de navegación compacta</string>
@@ -122,6 +124,9 @@
     <string name="themes_and_appearance">Apariencia</string>
     <string name="appearance">Apariencia</string>
     <string name="deleted_order">Paquete eliminado</string>
+    <string name="delete">Eliminar</string>
+    <string name="delete_package_title">¿Eliminar paquete?</string>
+    <string name="delete_package_confirmation">Este paquete se eliminará de tus paquetes guardados. No se puede deshacer.</string>
     <string name="undo_action">Deshacer</string>
     <string name="days_ago">hace %1$s días</string>
     <string name="empty_screen_title">Parece un poco vacío aquí...</string>

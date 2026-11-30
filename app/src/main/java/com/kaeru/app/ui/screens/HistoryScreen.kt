@@ -40,9 +40,11 @@ import com.kaeru.app.ui.components.LocalFloatingBottomBarInset
 import com.kaeru.app.ui.components.LocalFloatingTopBarInset
 import com.kaeru.app.ui.components.TransitCalendarDialog
 import kotlin.math.abs
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import com.kaeru.app.ui.components.AnimatedFilterChip
 import kotlinx.coroutines.launch
@@ -302,46 +304,27 @@ fun HistoryScreen(
                 }
             } else {
                 items(filteredHistory, key = { it.code }) { item ->
-
-                    var hasFiredDelete by remember { mutableStateOf(false) }
                     val deletedOrder = stringResource(R.string.deleted_order)
                     val undoAction = stringResource(R.string.undo_action)
 
-                    val dismissState = rememberSwipeToDismissBoxState(
-                        positionalThreshold = { totalDistance -> totalDistance * 0.5f },
-                        confirmValueChange = { dismissValue ->
+                    SwipeToDeleteBox(
+                        itemKey = item.code,
+                        enabled = isSwipeEnabled,
+                        onDismiss = {
+                            viewModel.deleteTracking(item.code)
 
-                            if (dismissValue == SwipeToDismissBoxValue.EndToStart) {
+                            coroutineScope.launch {
+                                val result = snackbarHostState.showSnackbar(
+                                    message = deletedOrder,
+                                    actionLabel = undoAction,
+                                    duration = SnackbarDuration.Short
+                                )
 
-                                if (!hasFiredDelete) {
-                                    hasFiredDelete = true
-
-                                    viewModel.deleteTracking(item.code)
-
-                                    coroutineScope.launch {
-                                        val result = snackbarHostState.showSnackbar(
-                                            message = deletedOrder,
-                                            actionLabel = undoAction,
-                                            duration = SnackbarDuration.Short
-                                        )
-
-                                        if (result == SnackbarResult.ActionPerformed) {
-                                            viewModel.restoreTracking(item)
-                                        }
-                                    }
+                                if (result == SnackbarResult.ActionPerformed) {
+                                    viewModel.restoreTracking(item)
                                 }
-                                false
-                            } else {
-                                false
                             }
-                        }
-                    )
-
-                    SwipeToDismissBox(
-                        state = dismissState,
-                        enableDismissFromEndToStart = isSwipeEnabled,
-                        enableDismissFromStartToEnd = false,
-                        backgroundContent = { SwipeToDeleteIcon(dismissState) },
+                        },
                         modifier = Modifier.animateItem()
                     ) {
                         val isSelected = selectedPackages.contains(item.code)
@@ -582,36 +565,104 @@ enum class TrackingFilter {
     IN_TRANSIT, DELIVERED, ALL
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SwipeToDeleteIcon(state: SwipeToDismissBoxState) {
-    val isDragging = state.dismissDirection == SwipeToDismissBoxValue.EndToStart
-    val dragAmount = if (!isDragging) 0f else {
-        if (state.targetValue == SwipeToDismissBoxValue.Settled) {
-            state.progress * 0.5f
-        } else {
-            0.5f + (1f - state.progress) * 0.5f
-        }
-    }
-    val iconAlpha = dragAmount.coerceIn(0f, 1f)
-    val iconScale = (0.5f + (dragAmount * 0.7f)).coerceIn(0.5f, 1.2f)
+/** Mesmo shape dos cards da lista, para o fundo do swipe acompanhar os cantos. */
+private val SwipeToDeleteItemShape = RoundedCornerShape(16.dp)
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp),
-        contentAlignment = Alignment.CenterEnd
-    ) {
-        Icon(
-            imageVector = Icons.Default.Delete,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-            modifier = Modifier
-                .size(28.dp)
-                .scale(iconScale)
-                .alpha(iconAlpha)
+/**
+ * Adaptado 1:1 do QueueTrackSwipeToDismissBox do Metrolist (GPL-3.0):
+ * fundo com errorContainer animado, ícone de lixeira que cresce ao passar do
+ * threshold e dismiss pela nova API com onDismiss.
+ * https://github.com/MetrolistGroup/Metrolist
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SwipeToDeleteBox(
+    itemKey: String,
+    enabled: Boolean,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val haptic = LocalHapticFeedback.current
+    val positionalThreshold = SwipeToDismissBoxDefaults.positionalThreshold
+    val dismissState = remember(itemKey) {
+        SwipeToDismissBoxState(
+            initialValue = SwipeToDismissBoxValue.Settled,
+            positionalThreshold = positionalThreshold,
         )
     }
+    val isThresholdReached = dismissState.targetValue != SwipeToDismissBoxValue.Settled
+    LaunchedEffect(isThresholdReached) {
+        if (isThresholdReached) {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
+    val backgroundColor by animateColorAsState(
+        targetValue = if (isThresholdReached) {
+            MaterialTheme.colorScheme.errorContainer
+        } else {
+            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "swipeBackgroundColor",
+    )
+    val iconColor by animateColorAsState(
+        targetValue = if (isThresholdReached) {
+            MaterialTheme.colorScheme.onErrorContainer
+        } else {
+            MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "swipeIconColor",
+    )
+    val iconScale by animateFloatAsState(
+        targetValue = if (isThresholdReached) 1.2f else 0.9f,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "swipeIconScale",
+    )
+
+    SwipeToDismissBox(
+        state = dismissState,
+        modifier = modifier.clip(SwipeToDeleteItemShape),
+        backgroundContent = {
+            val direction = dismissState.dismissDirection
+            val alignment = when (direction) {
+                SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
+                SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
+                SwipeToDismissBoxValue.Settled -> Alignment.Center
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        if (direction == SwipeToDismissBoxValue.Settled) {
+                            Color.Transparent
+                        } else {
+                            backgroundColor
+                        }
+                    )
+                    .padding(horizontal = 20.dp),
+                contentAlignment = alignment,
+            ) {
+                if (direction != SwipeToDismissBoxValue.Settled) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = null,
+                        tint = iconColor,
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = iconScale
+                            scaleY = iconScale
+                        },
+                    )
+                }
+            }
+        },
+        enableDismissFromStartToEnd = false,
+        enableDismissFromEndToStart = enabled,
+        gesturesEnabled = enabled,
+        onDismiss = { onDismiss() },
+        content = content,
+    )
 }
 
 @Composable

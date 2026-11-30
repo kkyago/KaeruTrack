@@ -112,6 +112,8 @@
     <string name="system_default">System default</string>
     <string name="in_transit_label">In transit</string>
     <string name="delivered_label">Delivered</string>
+    <string name="transit_time">Time in transit</string>
+    <string name="delivered_at">Delivered at</string>
     <string name="all_label">All</string>
     <string name="swipe_to_delete">Swipe to delete</string>
     <string name="slim_nav_bar">Slim navigation bar</string>
@@ -125,6 +127,9 @@
     <string name="themes_and_appearance">Appearance</string>
     <string name="appearance">Appearance</string>
     <string name="deleted_order">Order deleted</string>
+    <string name="delete">Delete</string>
+    <string name="delete_package_title">Delete package?</string>
+    <string name="delete_package_confirmation">This package will be removed from your saved packages. You can\'t undo this action.</string>
     <string name="undo_action">Undo</string>
     <string name="days_ago">For %1$s days</string>
     <string name="empty_screen_title">It seems kinda empty here...</string>
