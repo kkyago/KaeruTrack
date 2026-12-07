@@ -22,6 +22,7 @@
 
 <br>
 
+<!---
 <div align="center">
 <h1>Capturas de tela</h1>
 <img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_1.jpg" width="30%" />
@@ -32,6 +33,7 @@
 
 <h1>Features</h1>
 </div>
+-->
 
 - Rastreia encomendas de várias [transportadoras](#transportadoras) diferentes
 - Material 3 Expressive Design
