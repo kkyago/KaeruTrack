@@ -132,7 +132,6 @@
     <string name="empty_screen_title">Parece meio vazio aqui...</string>
     <string name="empty_screen_description">Ainda sem encomendas</string>
     <string name="add_package">Adicionar encomenda</string>
-    <string name="track_first_package">Rastrear primeira encomenda</string>
     <string name="cpf_only_numbers">CPF (apenas números)</string>
     <string name="cpf_incorrect_title">CPF Incorreto</string>
     <string name="cpf_necessary_title">CPF Necessário</string>

@@ -135,7 +135,6 @@
     <string name="empty_screen_title">It seems kinda empty here...</string>
     <string name="empty_screen_description">No packages yet</string>
     <string name="add_package">Add package</string>
-    <string name="track_first_package">Track your first package</string>
     <string name="cpf_only_numbers">CPF (numbers only)</string>
     <string name="cpf_incorrect_title">Incorrect CPF</string>
     <string name="cpf_necessary_title">CPF Required</string>

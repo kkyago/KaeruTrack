@@ -132,7 +132,6 @@
     <string name="empty_screen_title">Parece un poco vacío aquí...</string>
     <string name="empty_screen_description">Aún no hay paquetes</string>
     <string name="add_package">Agregar paquete</string>
-    <string name="track_first_package">Rastrea tu primer paquete</string>
     <string name="cpf_only_numbers">CPF (solo números)</string>
     <string name="cpf_incorrect_title">CPF incorrecto</string>
     <string name="cpf_necessary_title">CPF requerido</string>
