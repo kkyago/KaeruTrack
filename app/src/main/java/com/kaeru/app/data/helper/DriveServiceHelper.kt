@@ -40,16 +40,17 @@ class GoogleDriveHelper(private val context: Context) {
 
     suspend fun uploadBackup(jsonContent: String, fileIdToOverwrite: String? = null): Boolean = withContext(Dispatchers.IO) {
         try {
+            val service = driveService ?: return@withContext false
             val metadata = File().apply {
                 name = "${System.currentTimeMillis()}.json"
             }
             val content = ByteArrayContent.fromString("application/json", jsonContent)
 
             if (fileIdToOverwrite != null) {
-                driveService?.files()?.update(fileIdToOverwrite, metadata, content)?.execute()
+                service.files().update(fileIdToOverwrite, metadata, content).execute()
             } else {
                 metadata.parents = listOf("appDataFolder")
-                driveService?.files()?.create(metadata, content)?.execute()
+                service.files().create(metadata, content).execute()
             }
             true
         } catch (e: Exception) {
@@ -60,8 +61,9 @@ class GoogleDriveHelper(private val context: Context) {
 
     suspend fun restoreBackup(fileId: String): String? = withContext(Dispatchers.IO) {
         try {
+            val service = driveService ?: return@withContext null
             val outputStream = ByteArrayOutputStream()
-            driveService?.files()?.get(fileId)?.executeMediaAndDownloadTo(outputStream)
+            service.files().get(fileId).executeMediaAndDownloadTo(outputStream)
             outputStream.toString("UTF-8")
         } catch (e: Exception) {
             e.printStackTrace()
