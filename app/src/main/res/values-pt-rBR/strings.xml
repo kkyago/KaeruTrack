@@ -238,4 +238,5 @@
     <string name="carrier_magalog">MagaLog</string>
     <string name="ko_fi">Ko-fi</string>
     <string name="license_label">Licença Pública Geral GNU v3.0</string>
+    <string name="backup_fetch_error">Não foi possível buscar backups. Verifique sua conexão.</string>
 </resources>

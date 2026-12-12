@@ -31,11 +31,16 @@ class GoogleDriveHelper(private val context: Context) {
     }
 
     suspend fun listBackups(): List<File> = withContext(Dispatchers.IO) {
-        driveService?.files()?.list()?.apply {
-            spaces = "appDataFolder"
-            fields = "files(id, name, modifiedTime)"
-            orderBy = "modifiedTime desc"
-        }?.execute()?.files ?: emptyList()
+        try {
+            driveService?.files()?.list()?.apply {
+                spaces = "appDataFolder"
+                fields = "files(id, name, modifiedTime)"
+                orderBy = "modifiedTime desc"
+            }?.execute()?.files ?: emptyList()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            emptyList()
+        }
     }
 
     suspend fun uploadBackup(jsonContent: String, fileIdToOverwrite: String? = null): Boolean = withContext(Dispatchers.IO) {
@@ -72,7 +77,11 @@ class GoogleDriveHelper(private val context: Context) {
     }
 
     suspend fun deleteFile(fileId: String) = withContext(Dispatchers.IO) {
-        driveService?.files()?.delete(fileId)?.execute()
+        try {
+            driveService?.files()?.delete(fileId)?.execute()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     fun clearDrive() {

@@ -122,6 +122,7 @@ fun KaeruTabsScreen(
     var currentBackupFlow by remember { mutableStateOf(BackupFlow.NONE) }
     var cloudBackups by remember { mutableStateOf<List<BackupFile>>(emptyList()) }
     val scope = rememberCoroutineScope()
+    val backupFetchError = stringResource(R.string.backup_fetch_error)
 
     if (showEditDialog) {
         EditProfileDialog(
@@ -379,6 +380,11 @@ fun KaeruTabsScreen(
                     scope.launch {
                         android.widget.Toast.makeText(context, "Buscando backups...", android.widget.Toast.LENGTH_SHORT).show()
                         val realBackups = driveHelper.listBackups()
+                        if (realBackups.isEmpty()) {
+                            android.widget.Toast.makeText(context, backupFetchError, android.widget.Toast.LENGTH_SHORT).show()
+                            currentBackupFlow = BackupFlow.NONE
+                            return@launch
+                        }
                         val sdf = SimpleDateFormat("HH:mm:ss • dd/MM/yyyy", Locale.getDefault())
 
                         cloudBackups = realBackups.mapIndexed { index, file ->
@@ -457,6 +463,11 @@ fun KaeruTabsScreen(
                         android.widget.Toast.makeText(context, "Buscando backups...", android.widget.Toast.LENGTH_SHORT).show()
 
                         val realBackups = driveHelper.listBackups()
+                        if (realBackups.isEmpty()) {
+                            android.widget.Toast.makeText(context, backupFetchError, android.widget.Toast.LENGTH_SHORT).show()
+                            currentBackupFlow = BackupFlow.NONE
+                            return@launch
+                        }
                         val sdf = SimpleDateFormat("HH:mm:ss • dd/MM/yyyy", Locale.getDefault())
 
                         cloudBackups = realBackups.mapIndexed { index, file ->
