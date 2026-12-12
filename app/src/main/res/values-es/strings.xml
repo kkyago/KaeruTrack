@@ -232,4 +232,10 @@
     <string name="backup_action_description">Guarda tus paquetes y perfil en un archivo</string>
     <string name="restore_action_description">Restaura tus paquetes y perfil desde un archivo</string>
     <string name="check_for_updates_description">Busca en GitHub una versión más reciente</string>
+    <string name="app_name">KaeruTrack</string>
+    <string name="code_example">AD123456789BR</string>
+    <string name="carrier_total_express">Total Express</string>
+    <string name="carrier_magalog">MagaLog</string>
+    <string name="ko_fi">Ko-fi</string>
+    <string name="license_label">Licencia Pública General GNU v3.0</string>
 </resources>

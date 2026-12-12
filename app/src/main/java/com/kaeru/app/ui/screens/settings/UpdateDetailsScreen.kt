@@ -53,6 +53,9 @@ fun UpdateDetailsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val updateManager = remember { UpdateManager() }
+    val installFailedMessage = stringResource(R.string.update_install_failed)
+    val downloadFailedMessage = stringResource(R.string.update_download_failed)
+    val checkFailedMessage = stringResource(R.string.update_check_failed)
 
     var isChecking by remember { mutableStateOf(false) }
     var downloadProgress by remember(release) { mutableStateOf<Int?>(null) }
@@ -81,7 +84,7 @@ fun UpdateDetailsScreen(
         val started = updateManager.installApk(context, file)
         isInstalling = false
         if (!started) {
-            errorMessage = context.getString(R.string.update_install_failed)
+            errorMessage = installFailedMessage
         }
     }
 
@@ -110,7 +113,7 @@ fun UpdateDetailsScreen(
             val launched = runCatching { installPermissionLauncher.launch(intent) }.isSuccess
             if (!launched) {
                 pendingInstall = null
-                errorMessage = context.getString(R.string.update_install_failed)
+                errorMessage = installFailedMessage
             }
         }
     }
@@ -128,7 +131,7 @@ fun UpdateDetailsScreen(
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (_: Exception) {
-                errorMessage = context.getString(R.string.update_download_failed)
+                errorMessage = downloadFailedMessage
             } finally {
                 downloadProgress = null
                 downloadJob = null
@@ -143,7 +146,7 @@ fun UpdateDetailsScreen(
             val result = withContext(Dispatchers.IO) { updateManager.checkForUpdateResult() }
             result.fold(
                 onSuccess = { found -> viewModel.setUpdateRelease(found) },
-                onFailure = { errorMessage = context.getString(R.string.update_check_failed) }
+                onFailure = { errorMessage = checkFailedMessage }
             )
             isChecking = false
         }

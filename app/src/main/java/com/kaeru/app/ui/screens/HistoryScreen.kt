@@ -171,6 +171,7 @@ fun HistoryScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             Column(
                 horizontalAlignment = Alignment.End,
@@ -218,6 +219,7 @@ fun HistoryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(backgroundColor)
+                .padding(paddingValues)
                 .padding(horizontal = 16.dp),
             contentPadding = PaddingValues(
                 top = LocalFloatingTopBarInset.current,

@@ -55,6 +55,8 @@ fun UpdaterScreen(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val updateManager = remember { UpdateManager() }
+    val shareApkTitle = stringResource(R.string.share_app_apk)
+    val shareApkError = stringResource(R.string.share_apk_error)
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -228,12 +230,11 @@ fun UpdaterScreen(
                         description = { Text(stringResource(R.string.share_app_apk_description)) },
                         onClick = {
                             coroutineScope.launch {
-                                val title = context.getString(R.string.share_app_apk)
-                                runCatching { updateManager.shareInstalledApk(context, title) }
+                                runCatching { updateManager.shareInstalledApk(context, shareApkTitle) }
                                     .onFailure {
                                         Toast.makeText(
                                             context,
-                                            context.getString(R.string.share_apk_error),
+                                            shareApkError,
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
