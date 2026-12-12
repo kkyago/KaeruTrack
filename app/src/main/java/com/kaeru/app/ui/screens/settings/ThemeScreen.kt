@@ -32,8 +32,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kaeru.app.R
 import com.kaeru.app.tracking.TrackingViewModel
+import com.kaeru.app.ui.theme.KaeruPaletteStyle
 import com.kaeru.app.ui.theme.KaeruTrackTheme
-import com.materialkolor.PaletteStyle
 import com.materialkolor.rememberDynamicColorScheme
 
 enum class KaeruThemeMode {
@@ -75,6 +75,7 @@ fun ThemeScreen(
     val isAmoled by viewModel.isAmoled.collectAsState()
     val selectedColorInt by viewModel.currentThemeColor.collectAsState()
     val selectedThemeColor = Color(selectedColorInt)
+    val paletteStyle by viewModel.paletteStyle.collectAsState()
 
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -119,7 +120,8 @@ fun ThemeScreen(
                 isAmoled = isAmoled,
                 onAmoledChange = { viewModel.toggleAmoled(it) },
                 selectedThemeColor = selectedThemeColor,
-                onColorChange = { viewModel.setThemeColor(it.toArgb()) }
+                onColorChange = { viewModel.setThemeColor(it.toArgb()) },
+                paletteStyle = paletteStyle
             )
         } else {
             PortraitThemeLayout(
@@ -129,7 +131,8 @@ fun ThemeScreen(
                 isAmoled = isAmoled,
                 onAmoledChange = { viewModel.toggleAmoled(it) },
                 selectedThemeColor = selectedThemeColor,
-                onColorChange = { viewModel.setThemeColor(it.toArgb()) }
+                onColorChange = { viewModel.setThemeColor(it.toArgb()) },
+                paletteStyle = paletteStyle
             )
         }
     }
@@ -143,7 +146,8 @@ fun PortraitThemeLayout(
     isAmoled: Boolean,
     onAmoledChange: (Boolean) -> Unit,
     selectedThemeColor: Color,
-    onColorChange: (Color) -> Unit
+    onColorChange: (Color) -> Unit,
+    paletteStyle: KaeruPaletteStyle
 ) {
     Column(
         modifier = Modifier
@@ -162,7 +166,8 @@ fun PortraitThemeLayout(
             ThemeMockupPortrait(
                 themeMode = themeMode,
                 pureBlack = isAmoled,
-                themeColor = selectedThemeColor
+                themeColor = selectedThemeColor,
+                paletteStyle = paletteStyle
             )
         }
 
@@ -174,7 +179,8 @@ fun PortraitThemeLayout(
             isAmoled = isAmoled,
             onAmoledChange = onAmoledChange,
             selectedThemeColor = selectedThemeColor,
-            onColorChange = onColorChange
+            onColorChange = onColorChange,
+            paletteStyle = paletteStyle
         )
 
         Spacer(modifier = Modifier.height(120.dp))
@@ -189,7 +195,8 @@ fun LandscapeThemeLayout(
     isAmoled: Boolean,
     onAmoledChange: (Boolean) -> Unit,
     selectedThemeColor: Color,
-    onColorChange: (Color) -> Unit
+    onColorChange: (Color) -> Unit,
+    paletteStyle: KaeruPaletteStyle
 ) {
     Row(
         modifier = Modifier
@@ -213,7 +220,8 @@ fun LandscapeThemeLayout(
                 ThemeMockupPortrait(
                     themeMode = themeMode,
                     pureBlack = isAmoled,
-                    themeColor = selectedThemeColor
+                    themeColor = selectedThemeColor,
+                    paletteStyle = paletteStyle
                 )
             }
         }
@@ -231,7 +239,8 @@ fun LandscapeThemeLayout(
                 isAmoled = isAmoled,
                 onAmoledChange = onAmoledChange,
                 selectedThemeColor = selectedThemeColor,
-                onColorChange = onColorChange
+                onColorChange = onColorChange,
+                paletteStyle = paletteStyle
             )
             Spacer(modifier = Modifier.height(80.dp))
         }
@@ -245,7 +254,8 @@ fun ThemeControls(
     isAmoled: Boolean,
     onAmoledChange: (Boolean) -> Unit,
     selectedThemeColor: Color,
-    onColorChange: (Color) -> Unit
+    onColorChange: (Color) -> Unit,
+    paletteStyle: KaeruPaletteStyle
 ) {
     Card(
         modifier = Modifier
@@ -344,6 +354,7 @@ fun ThemeControls(
                         PaletteItem(
                             palette = palette,
                             isSelected = isSelected,
+                            paletteStyle = paletteStyle,
                             onClick = {
                                 val colorToSave = if (isDynamicPalette) Color(0xFF006C4C) else palette.seedColor
                                 onColorChange(colorToSave)
@@ -422,6 +433,7 @@ fun ModeCircle(
 fun PaletteItem(
     palette: ThemePalette,
     isSelected: Boolean,
+    paletteStyle: KaeruPaletteStyle,
     onClick: () -> Unit
 ) {
     val isSystemDark = isSystemInDarkTheme()
@@ -430,7 +442,7 @@ fun PaletteItem(
     val previewScheme = rememberDynamicColorScheme(
         seedColor = seed,
         isDark = isSystemDark,
-        style = PaletteStyle.TonalSpot
+        style = paletteStyle.toMaterialKolor(seed)
     )
 
     val cornerRadius by animateDpAsState(
@@ -483,7 +495,8 @@ fun PaletteItem(
 fun ThemeMockupPortrait(
     themeMode: KaeruThemeMode,
     pureBlack: Boolean,
-    themeColor: Color
+    themeColor: Color,
+    paletteStyle: KaeruPaletteStyle
 ) {
     val isSystemDark = isSystemInDarkTheme()
     val useDark = when (themeMode) {
@@ -495,7 +508,8 @@ fun ThemeMockupPortrait(
     KaeruTrackTheme(
         darkTheme = useDark,
         pureBlack = pureBlack,
-        seedColor = themeColor
+        seedColor = themeColor,
+        paletteStyle = paletteStyle
     ) {
         Card(
             modifier = Modifier.fillMaxSize(),

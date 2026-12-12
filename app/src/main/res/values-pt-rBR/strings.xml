@@ -99,6 +99,17 @@
     <string name="settings_theme">Cores e Tema</string>
     <string name="theme_mode">Modo do tema</string>
     <string name="color_palette">Paleta de cores</string>
+    <string name="theme_palette_style">Estilo da paleta</string>
+    <string name="theme_palette_style_summary">Altere a forma como o aplicativo combina as cores geradas para o tema</string>
+    <string name="theme_palette_dynamic">Dinâmica</string>
+    <string name="theme_palette_tonal_spot">Tonal spot</string>
+    <string name="theme_palette_vibrant">Vibrante</string>
+    <string name="theme_palette_expressive">Expressiva</string>
+    <string name="theme_palette_rainbow">Arco-íris</string>
+    <string name="theme_palette_fruit_salad">Salada de fruta</string>
+    <string name="theme_palette_monochrome">Monocromática</string>
+    <string name="theme_palette_neutral">Neutra</string>
+    <string name="theme_palette_content">Conteúdo</string>
     <string name="unsupported_code_title">Código não reconhecido</string>
     <string name="unsupported_code_desc">Não conseguimos identificar a transportadora para o código: %1$s\n\nVerifique se o código está correto ou se a transportadora já é suportada pelo app.</string>
     <string name="error_network_title">Sem conexão</string>

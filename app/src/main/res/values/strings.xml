@@ -102,6 +102,17 @@
     <string name="settings_theme">Colors and theme</string>
     <string name="theme_mode">Theme mode</string>
     <string name="color_palette">Color palette</string>
+    <string name="theme_palette_style">Palette style</string>
+    <string name="theme_palette_style_summary">Change how the app combines generated theme colors</string>
+    <string name="theme_palette_dynamic">Dynamic</string>
+    <string name="theme_palette_tonal_spot">Tonal spot</string>
+    <string name="theme_palette_vibrant">Vibrant</string>
+    <string name="theme_palette_expressive">Expressive</string>
+    <string name="theme_palette_rainbow">Rainbow</string>
+    <string name="theme_palette_fruit_salad">Fruit salad</string>
+    <string name="theme_palette_monochrome">Monochrome</string>
+    <string name="theme_palette_neutral">Neutral</string>
+    <string name="theme_palette_content">Content</string>
     <string name="unsupported_code_title">Unrecognized code</string>
     <string name="unsupported_code_desc">We couldn\'t identify the carrier for code: %1$s\n\nPlease check if the code is correct or if the carrier is already supported by the app.</string>
     <string name="error_network_title">No connection</string>

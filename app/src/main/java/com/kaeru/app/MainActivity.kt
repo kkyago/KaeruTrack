@@ -117,6 +117,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by trackingViewModel.themeMode.collectAsState()
             val isAmoled by trackingViewModel.isAmoled.collectAsState()
             val themeColorInt by trackingViewModel.currentThemeColor.collectAsState()
+            val paletteStyle by trackingViewModel.paletteStyle.collectAsState()
             val useDarkTheme = when (themeMode) {
                 KaeruThemeMode.LIGHT -> false
                 KaeruThemeMode.DARK -> true
@@ -157,7 +158,8 @@ class MainActivity : ComponentActivity() {
             KaeruTrackTheme(
                 darkTheme = useDarkTheme,
                 pureBlack = isAmoled,
-                seedColor = Color(themeColorInt)
+                seedColor = Color(themeColorInt),
+                paletteStyle = paletteStyle
             ) {
                 var showSplash by remember { mutableStateOf(true) }
                 if (showSplash) {

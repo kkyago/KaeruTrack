@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kaeru.app.MainActivity
 import com.kaeru.app.ui.theme.KaeruTrackTheme
+import com.kaeru.app.ui.theme.KaeruPaletteStyle
 import com.kaeru.app.data.utils.CrashHandler
 import com.kaeru.app.ui.screens.settings.KaeruThemeMode
 import kotlinx.coroutines.delay
@@ -53,6 +54,9 @@ class CrashActivity : ComponentActivity() {
         val themeMode = KaeruThemeMode.valueOf(themeModeStr)
         val themeColorInt = prefs.getInt("theme_color", 0xFF006C4C.toInt())
         val isAmoled = prefs.getBoolean("is_amoled", false)
+        val paletteStyle = KaeruPaletteStyle.valueOf(
+            prefs.getString("palette_style", KaeruPaletteStyle.DYNAMIC.name) ?: KaeruPaletteStyle.DYNAMIC.name
+        )
 
         setContent {
             var isCopiado by remember { mutableStateOf(false) }
@@ -71,7 +75,8 @@ class CrashActivity : ComponentActivity() {
             KaeruTrackTheme(
                 darkTheme = useDarkTheme,
                 pureBlack = isAmoled,
-                seedColor = Color(themeColorInt)
+                seedColor = Color(themeColorInt),
+                paletteStyle = paletteStyle
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),

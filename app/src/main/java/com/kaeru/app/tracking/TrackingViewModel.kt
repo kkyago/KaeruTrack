@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.kaeru.app.tracking.database.TrackingDao
 import com.kaeru.app.tracking.database.TrackingEntity
 import com.kaeru.app.ui.screens.settings.KaeruThemeMode
+import com.kaeru.app.ui.theme.KaeruPaletteStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
@@ -133,6 +134,12 @@ class TrackingViewModel(
     val currentThemeColor: StateFlow<Int> = _currentThemeColor.asStateFlow()
     private val _isAmoled = MutableStateFlow(prefs.getBoolean("is_amoled", false))
     val isAmoled: StateFlow<Boolean> = _isAmoled.asStateFlow()
+    private val _paletteStyle = MutableStateFlow(
+        KaeruPaletteStyle.valueOf(
+            prefs.getString("palette_style", KaeruPaletteStyle.TONAL_SPOT.name) ?: KaeruPaletteStyle.TONAL_SPOT.name
+        )
+    )
+    val paletteStyle: StateFlow<KaeruPaletteStyle> = _paletteStyle.asStateFlow()
     fun setThemeMode(mode: KaeruThemeMode) {
         _themeMode.value = mode
         prefs.edit().putString("theme_mode", mode.name).apply()
@@ -144,6 +151,10 @@ class TrackingViewModel(
     fun toggleAmoled(enabled: Boolean) {
         _isAmoled.value = enabled
         prefs.edit().putBoolean("is_amoled", enabled).apply()
+    }
+    fun setPaletteStyle(style: KaeruPaletteStyle) {
+        _paletteStyle.value = style
+        prefs.edit().putString("palette_style", style.name).apply()
     }
     private val _checkUpdatesOnStart = MutableStateFlow(prefs.getBoolean("check_updates_start", true))
     val checkUpdatesOnStart: StateFlow<Boolean> = _checkUpdatesOnStart.asStateFlow()
