@@ -2,6 +2,7 @@ package com.kaeru.app
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -71,6 +72,14 @@ class MainActivity : ComponentActivity() {
         } else {
             super.attachBaseContext(newBase)
         }
+    }
+
+    private var navIntentVersion by mutableIntStateOf(0)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        navIntentVersion++
     }
 
     private val requestPermissionLauncher = registerForActivityResult(
@@ -182,7 +191,11 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        KaeruNavGraph(viewModel = trackingViewModel, updateRelease = updateRelease)
+                        KaeruNavGraph(
+                            viewModel = trackingViewModel,
+                            updateRelease = updateRelease,
+                            intentVersion = navIntentVersion
+                        )
                         if (showChangelog) {
                             ChangelogSheet(onDismiss = { showChangelog = false })
                         }
@@ -207,12 +220,16 @@ object Routes {
 }
 
 @Composable
-fun KaeruNavGraph(viewModel: TrackingViewModel, updateRelease: GithubRelease?) {
+fun KaeruNavGraph(
+    viewModel: TrackingViewModel,
+    updateRelease: GithubRelease?,
+    intentVersion: Int = 0
+) {
     val navController = rememberNavController()
     val context = LocalContext.current
     val activity = context as? ComponentActivity
     var settingsHighlightId by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(intentVersion) {
         activity?.intent?.let { intent ->
             val trackingCode = intent.getStringExtra("tracking_code")
             if (!trackingCode.isNullOrBlank()) {
