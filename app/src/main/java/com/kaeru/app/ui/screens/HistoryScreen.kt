@@ -206,6 +206,7 @@ fun HistoryScreen(
                         )
                     },
                     text = { Text(stringResource(R.string.add_package)) },
+                    shape = CircleShape,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
