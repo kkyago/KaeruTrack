@@ -21,6 +21,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.FlightLand
+import androidx.compose.material.icons.outlined.FlightTakeoff
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -40,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -77,6 +83,20 @@ fun AddPackageSheet(
         stringResource(R.string.carrier_magalog)
     )
     var selectedCarrier by remember { mutableStateOf(carriers[0]) }
+    val carrierIcons = mapOf(
+        stringResource(R.string.carrier_correios) to R.drawable.ic_correios,
+        stringResource(R.string.carrier_loggi) to R.drawable.ic_loggi,
+        stringResource(R.string.carrier_shopee_xpress) to R.drawable.ic_shopee,
+        stringResource(R.string.carrier_jt) to R.drawable.ic_jtex,
+        stringResource(R.string.carrier_total_express) to R.drawable.ic_tex,
+        stringResource(R.string.carrier_melhor_envio) to R.drawable.ic_melhor_envio,
+    )
+    val carrierFallbackIcons = mapOf(
+        "Auto" to Icons.Outlined.AutoAwesome,
+        stringResource(R.string.carrier_cainiao) to Icons.Outlined.FlightLand,
+        stringResource(R.string.carrier_anjun) to Icons.Outlined.FlightTakeoff,
+        stringResource(R.string.carrier_magalog) to Icons.Outlined.Inventory2,
+    )
     var isDropdownExpanded by remember { mutableStateOf(false) }
     var carrierMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
 
@@ -176,6 +196,23 @@ fun AddPackageSheet(
                             onOptionSelected = { selectedCarrier = it },
                             optionLabel = { it },
                             anchorOffset = carrierMenuOffset,
+                            optionIcon = { carrier ->
+                                val drawable = carrierIcons[carrier]
+                                if (drawable != null) {
+                                    Icon(
+                                        painter = painterResource(drawable),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = carrierFallbackIcons[carrier]
+                                            ?: Icons.Outlined.LocalShipping,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            },
                         )
                     }
 
