@@ -104,6 +104,12 @@
     <string name="color_palette">Color palette</string>
     <string name="unsupported_code_title">Unrecognized code</string>
     <string name="unsupported_code_desc">We couldn\'t identify the carrier for code: %1$s\n\nPlease check if the code is correct or if the carrier is already supported by the app.</string>
+    <string name="error_network_title">No connection</string>
+    <string name="error_network_desc">We couldn\'t reach the carrier. Check your internet connection and try again.</string>
+    <string name="error_not_found_title">Package not found</string>
+    <string name="error_not_found_desc">We couldn\'t find any tracking events for code: %1$s\n\nCheck if the code is correct and try again.</string>
+    <string name="error_unknown_desc">Something went wrong while tracking this package. Try again.</string>
+    <string name="retry">Try again</string>
     <string name="settings_current_version">Current version</string>
     <string name="home_history">Saved</string>
     <string name="home_search">Search</string>

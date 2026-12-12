@@ -101,6 +101,12 @@
     <string name="color_palette">Paleta de cores</string>
     <string name="unsupported_code_title">Código não reconhecido</string>
     <string name="unsupported_code_desc">Não conseguimos identificar a transportadora para o código: %1$s\n\nVerifique se o código está correto ou se a transportadora já é suportada pelo app.</string>
+    <string name="error_network_title">Sem conexão</string>
+    <string name="error_network_desc">Não conseguimos falar com a transportadora. Verifique sua internet e tente novamente.</string>
+    <string name="error_not_found_title">Encomenda não encontrada</string>
+    <string name="error_not_found_desc">Não encontramos eventos de rastreio para o código: %1$s\n\nVerifique se o código está correto e tente novamente.</string>
+    <string name="error_unknown_desc">Algo deu errado ao rastrear esta encomenda. Tente novamente.</string>
+    <string name="retry">Tentar novamente</string>
     <string name="settings_current_version">Versão atual</string>
     <string name="home_history">Salvas</string>
     <string name="home_search">Pesquisa</string>

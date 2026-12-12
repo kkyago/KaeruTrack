@@ -12,6 +12,7 @@ import com.kaeru.app.tracking.database.TrackingDao
 import com.kaeru.app.tracking.database.TrackingEntity
 import com.kaeru.app.ui.screens.settings.KaeruThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +26,7 @@ import com.kaeru.app.data.BackupData
 import com.kaeru.app.data.utils.GithubRelease
 import kotlinx.coroutines.Job
 import java.io.BufferedReader
+import java.io.IOException
 import java.io.InputStreamReader
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -164,7 +166,12 @@ class TrackingViewModel(
     }
     var trackingResult by mutableStateOf<TrackingResponse?>(null)
     var isLoading by mutableStateOf(false)
-    var errorMessage by mutableStateOf<String?>(null)
+    var trackingError by mutableStateOf<TrackingError?>(null)
+        private set
+
+    fun clearTrackingError() {
+        trackingError = null
+    }
     var showSaveDialog by mutableStateOf(false)
     var packageDescription by mutableStateOf("")
     private val _isSwipeToDeleteEnabled = MutableStateFlow(prefs.getBoolean("swipe_to_delete", false))
@@ -233,7 +240,7 @@ class TrackingViewModel(
 
     fun submitMagalogCpf(cpfDigits: String) {
         showMagalogCpfDialog = false
-        errorMessage = null
+        trackingError = null
         if (pendingMagalogCode.isNotBlank() && cpfDigits.isNotBlank()) {
             trackPackage(code = pendingMagalogCode, carrier = pendingMagalogCarrier, providedCpf = cpfDigits)
         }
@@ -242,7 +249,7 @@ class TrackingViewModel(
     private var searchJob: Job? = null
     fun trackPackage(code: String, carrier: String = "Auto", providedCpf: String? = null) {
         searchJob?.cancel()
-        errorMessage = null
+        trackingError = null
         trackingResult = null
         val cleanCode = code.trim()
 
@@ -250,6 +257,7 @@ class TrackingViewModel(
         val resolvedCarrier = if (carrier == "Auto") savedItem?.carrier ?: "Auto" else carrier
 
         if (resolvedCarrier == "Auto" && !repository.isCarrierSupported(cleanCode)) {
+            trackingError = TrackingError.UNSUPPORTED_CODE
             isLoading = false
             return
         }
@@ -321,25 +329,32 @@ class TrackingViewModel(
                 return@launch
             }
 
-            val response = repository.trackPackage(
-                cleanCode,
-                forceRefresh = true,
-                carrier = resolvedCarrier,
-                cpf = resolvedCpf
-            )
+            try {
+                val response = repository.trackPackage(
+                    cleanCode,
+                    forceRefresh = true,
+                    carrier = resolvedCarrier,
+                    cpf = resolvedCpf
+                )
 
-            if (response != null) {
-                response.carrier =
-                    resolvedCarrier
-                trackingResult = response
-                updateHistoryStatusIfExists(cleanCode, response)
-            } else {
-                if (cleanCode.length >= 10 && cleanCode.all { it.isDigit() } && providedCpf != null) {
-                    errorMessage = "Erro de CPF"
-                    showCpfDialog = true
+                if (response != null) {
+                    response.carrier =
+                        resolvedCarrier
+                    trackingResult = response
+                    updateHistoryStatusIfExists(cleanCode, response)
                 } else {
-                    errorMessage = "Pacote não encontrado ou erro na conexão."
+                    if (cleanCode.length >= 10 && cleanCode.all { it.isDigit() } && providedCpf != null) {
+                        trackingError = TrackingError.INVALID_CPF
+                        showCpfDialog = true
+                    } else {
+                        trackingError = TrackingError.NOT_FOUND
+                    }
                 }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (e: Exception) {
+                e.printStackTrace()
+                trackingError = if (e is IOException) TrackingError.NETWORK else TrackingError.UNKNOWN
             }
             isLoading = false
         }
@@ -347,7 +362,7 @@ class TrackingViewModel(
 
     fun submitCpfAndTrack(cpfDigitado: String) {
         showCpfDialog = false
-        errorMessage = null
+        trackingError = null
         val codeToTrack = pendingJtCode
         if (codeToTrack.isNotEmpty() && cpfDigitado.isNotEmpty()) {
             trackPackage(code = codeToTrack, providedCpf = cpfDigitado)
