@@ -33,7 +33,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -135,13 +134,6 @@ fun KaeruTabsScreen(
             }
         )
     }
-
-    val photoLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        uri?.let { viewModel.updateAvatar(it.toString()) }
-    }
-
     val context = LocalContext.current
     var isUserLoggedIn by remember { mutableStateOf(false) }
     val driveHelper = remember { GoogleDriveHelper(context) }
@@ -163,6 +155,7 @@ fun KaeruTabsScreen(
             val account = task.getResult(ApiException::class.java)
             android.widget.Toast.makeText(context, "Logado como: ${account.email}", android.widget.Toast.LENGTH_SHORT).show()
             isUserLoggedIn = true
+            viewModel.setGoogleAvatar(account.photoUrl?.toString())
             driveHelper.initializeDrive(account)
         } catch (e: ApiException) {
             android.widget.Toast.makeText(context, "Erro no login: ${e.statusCode}", android.widget.Toast.LENGTH_LONG).show()
@@ -177,6 +170,7 @@ fun KaeruTabsScreen(
             isUserLoggedIn = true
             driveHelper.initializeDrive(account)
         }
+        viewModel.setGoogleAvatar(account?.photoUrl?.toString())
     }
 
     val backupLogs by viewModel.backupLogs.collectAsState()
@@ -319,6 +313,7 @@ fun KaeruTabsScreen(
                 showProfileDialog = false
                 googleSignInClient.signOut().addOnCompleteListener {
                     isUserLoggedIn = false
+                    viewModel.setGoogleAvatar(null)
                     driveHelper.clearDrive()
                 }
             },
@@ -341,10 +336,6 @@ fun KaeruTabsScreen(
             onViewHistory = {
                 showProfileDialog = false
                 currentBackupFlow = BackupFlow.HISTORY
-            },
-            onPhotoClick = {
-                showProfileDialog = false
-                photoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             },
             onEditProfileClick = {
                 showProfileDialog = false

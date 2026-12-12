@@ -2,7 +2,6 @@ package com.kaeru.app.tracking
 
 import android.app.Application
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -120,14 +119,8 @@ class TrackingViewModel(
         userPrefs.saveBio(bio)
     }
 
-    fun updateAvatar(uri: String) {
-        try {
-            val takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-            getApplication<Application>().contentResolver.takePersistableUriPermission(Uri.parse(uri), takeFlags)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-        userPrefs.saveAvatar(uri)
+    fun setGoogleAvatar(url: String?) {
+        userPrefs.saveAvatar(url)
     }
     private val prefs = application.getSharedPreferences("kaeru_prefs", Context.MODE_PRIVATE)
     private val _themeMode = MutableStateFlow(
