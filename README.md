@@ -47,13 +47,9 @@
 <div align="center">
 <h1>Download abaixo</h1>
 
-<table>
-<tr>
 <td align="center">
 <a href="https://github.com/kkyago/KaeruTrack/releases/latest/download/KaeruTrack.apk"><img src="https://github.com/machiav3lli/oandbackupx/blob/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="82"></a><br/>
 </td>
-</tr>
-</table>
 
 <h1><a id="support-the-project"></a>Apoie o projeto</h1>
 
