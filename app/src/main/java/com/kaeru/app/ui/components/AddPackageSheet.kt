@@ -22,9 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.FlightLand
-import androidx.compose.material.icons.outlined.FlightTakeoff
-import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -90,12 +87,12 @@ fun AddPackageSheet(
         stringResource(R.string.carrier_jt) to R.drawable.ic_jtex,
         stringResource(R.string.carrier_total_express) to R.drawable.ic_tex,
         stringResource(R.string.carrier_melhor_envio) to R.drawable.ic_melhor_envio,
+        stringResource(R.string.carrier_cainiao) to R.drawable.ic_aliexpress,
+        stringResource(R.string.carrier_anjun) to R.drawable.ic_shein,
+        stringResource(R.string.carrier_magalog) to R.drawable.ic_magalog,
     )
     val carrierFallbackIcons = mapOf(
         "Auto" to Icons.Outlined.AutoAwesome,
-        stringResource(R.string.carrier_cainiao) to Icons.Outlined.FlightLand,
-        stringResource(R.string.carrier_anjun) to Icons.Outlined.FlightTakeoff,
-        stringResource(R.string.carrier_magalog) to Icons.Outlined.Inventory2,
     )
     var isDropdownExpanded by remember { mutableStateOf(false) }
     var carrierMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
