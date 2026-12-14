@@ -36,7 +36,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import retrofit2.HttpException
 import java.io.File
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 
 /**
@@ -50,12 +53,14 @@ fun UpdateDetailsScreen(
     onBack: () -> Unit
 ) {
     val release by viewModel.updateRelease.collectAsState()
+    val lastUpdateCheck by viewModel.lastUpdateCheck.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val updateManager = remember { UpdateManager() }
     val installFailedMessage = stringResource(R.string.update_install_failed)
     val downloadFailedMessage = stringResource(R.string.update_download_failed)
     val checkFailedMessage = stringResource(R.string.update_check_failed)
+    val rateLimitedMessage = stringResource(R.string.update_rate_limited)
 
     var isChecking by remember { mutableStateOf(false) }
     var downloadProgress by remember(release) { mutableStateOf<Int?>(null) }
@@ -146,7 +151,13 @@ fun UpdateDetailsScreen(
             val result = withContext(Dispatchers.IO) { updateManager.checkForUpdateResult() }
             result.fold(
                 onSuccess = { found -> viewModel.setUpdateRelease(found) },
-                onFailure = { errorMessage = checkFailedMessage }
+                onFailure = { error ->
+                    errorMessage = if (error is HttpException && error.code() == 403) {
+                        rateLimitedMessage
+                    } else {
+                        checkFailedMessage
+                    }
+                }
             )
             isChecking = false
         }
@@ -292,7 +303,15 @@ fun UpdateDetailsScreen(
                 UpdateInfo(
                     version = BuildConfig.VERSION_NAME,
                     versionLabel = stringResource(R.string.updates_version),
-                    details = emptyList()
+                    details = listOf(
+                        stringResource(R.string.updates_last_check) to
+                            if (lastUpdateCheck > 0) {
+                                DateFormat.getTimeInstance(DateFormat.SHORT)
+                                    .format(Date(lastUpdateCheck))
+                            } else {
+                                ""
+                            }
+                    )
                 )
             } else {
                 UpdateInfo(
@@ -341,7 +360,10 @@ private fun UpdateInfo(
             modifier = Modifier.fillMaxWidth()
         )
         if (details.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
                 details.forEachIndexed { index, (label, value) ->
                     InfoTile(
                         label = label,
@@ -354,7 +376,9 @@ private fun UpdateInfo(
                             bottomStart = if (index == 0) outer else inner,
                             bottomEnd = if (index == details.lastIndex) outer else inner
                         ),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
                     )
                 }
             }

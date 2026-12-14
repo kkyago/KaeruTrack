@@ -74,6 +74,9 @@ class TrackingViewModel(
     val updateRelease = _updateRelease.asStateFlow()
     fun setUpdateRelease(release: GithubRelease?) {
         _updateRelease.value = release
+        val now = System.currentTimeMillis()
+        _lastUpdateCheck.value = now
+        prefs.edit().putLong("last_update_check", now).apply()
     }
     private val userPrefs = UserPreferences(application)
     val userName: StateFlow<String> = userPrefs.userName
@@ -126,6 +129,8 @@ class TrackingViewModel(
         userPrefs.saveAvatar(url)
     }
     private val prefs = application.getSharedPreferences("kaeru_prefs", Context.MODE_PRIVATE)
+    private val _lastUpdateCheck = MutableStateFlow(prefs.getLong("last_update_check", 0L))
+    val lastUpdateCheck: StateFlow<Long> = _lastUpdateCheck.asStateFlow()
     private val _themeMode = MutableStateFlow(
         KaeruThemeMode.valueOf(prefs.getString("theme_mode", KaeruThemeMode.SYSTEM.name) ?: KaeruThemeMode.SYSTEM.name)
     )
@@ -262,6 +267,11 @@ class TrackingViewModel(
         searchJob?.cancel()
         trackingError = null
         trackingResult = null
+        showCpfDialog = false
+        showMagalogCpfDialog = false
+        pendingJtCode = ""
+        pendingMagalogCode = ""
+        pendingMagalogCarrier = ""
         val cleanCode = code.trim()
 
         val savedItem = historyList.value.find { it.code == cleanCode }

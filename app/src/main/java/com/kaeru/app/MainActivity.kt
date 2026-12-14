@@ -145,7 +145,8 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(checkUpdatesEnabled) {
                 if (checkUpdatesEnabled) {
                     TrackingViewModel.scheduleUpdateWorker(context)
-                    trackingViewModel.setUpdateRelease(updateManager.checkForUpdate())
+                    updateManager.checkForUpdateResult()
+                        .onSuccess { trackingViewModel.setUpdateRelease(it) }
                 }
             }
 

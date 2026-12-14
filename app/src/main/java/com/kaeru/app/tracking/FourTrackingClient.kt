@@ -21,6 +21,7 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.io.IOException
 import java.net.URLDecoder
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
@@ -119,6 +120,8 @@ object FourTrackingClient {
                 tracking_code = code,
                 events = events
             )
+        } catch (e: IOException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "falha ao rastrear $code: ${e.message}")
             null
@@ -173,6 +176,8 @@ object FourTrackingClient {
                 token = decryptValue(t),
                 server = decryptValue(s)
             )
+        } catch (e: IOException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "falha na autenticação: ${e.message}")
             null

@@ -74,6 +74,7 @@
     <string name="hide_notes">Hide notes</string>
     <string name="show_notes">View release notes</string>
     <string name="checking_for_updates">Checking for updates...</string>
+    <string name="update_rate_limited">GitHub rate limit reached. Try again in a few minutes.</string>
     <string name="update_check_failed">Could not check for updates</string>
     <string name="update_downloading">Downloading update… %1$d%%</string>
     <string name="update_installing">Installing update…</string>
@@ -81,7 +82,7 @@
     <string name="update_download_failed">Could not download the update</string>
     <string name="update_install_failed">Could not start the installer</string>
     <string name="update_installer_failed">The update could not be installed</string>
-    <string name="update_pending">Update available</string>
+    <string name="update_pending">Update pending</string>
     <string name="settings_release_overview">Release notes and installation options</string>
     <string name="general">General</string>
     <string name="updates_title">App update</string>
@@ -89,7 +90,8 @@
     <string name="update_error_title">Something went wrong</string>
     <string name="updates_version">Version</string>
     <string name="updates_size">Size</string>
-    <string name="updates_date">Release date</string>
+    <string name="updates_date">Date</string>
+    <string name="updates_last_check">Last successful update check</string>
     <string name="updates_installing_description">The installer may ask you to confirm</string>
     <string name="download_update">Download update</string>
     <string name="install_update">Install update</string>
@@ -237,5 +239,6 @@
     <string name="backup_action_description">Save your packages and profile to a file</string>
     <string name="restore_action_description">Restore your packages and profile from a file</string>
     <string name="check_for_updates_description">Search GitHub for a newer release</string>
+    <string name="backup_delete_error">Could not remove the old backup. Try again.</string>
     <string name="backup_fetch_error">Could not load backups. Check your connection.</string>
 </resources>

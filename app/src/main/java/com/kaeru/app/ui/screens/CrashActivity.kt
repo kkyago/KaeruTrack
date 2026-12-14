@@ -55,7 +55,7 @@ class CrashActivity : ComponentActivity() {
         val themeColorInt = prefs.getInt("theme_color", 0xFF006C4C.toInt())
         val isAmoled = prefs.getBoolean("is_amoled", false)
         val paletteStyle = KaeruPaletteStyle.valueOf(
-            prefs.getString("palette_style", KaeruPaletteStyle.DYNAMIC.name) ?: KaeruPaletteStyle.DYNAMIC.name
+            prefs.getString("palette_style", KaeruPaletteStyle.TONAL_SPOT.name) ?: KaeruPaletteStyle.TONAL_SPOT.name
         )
 
         setContent {

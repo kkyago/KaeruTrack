@@ -71,6 +71,7 @@
     <string name="hide_notes">Ocultar notas</string>
     <string name="show_notes">Ver notas da atualização</string>
     <string name="checking_for_updates">Buscando por atualizações...</string>
+    <string name="update_rate_limited">Limite de verificações do GitHub atingido. Tente novamente em alguns minutos.</string>
     <string name="update_check_failed">Não foi possível verificar atualizações</string>
     <string name="update_downloading">Baixando atualização… %1$d%%</string>
     <string name="update_installing">Instalando atualização…</string>
@@ -78,7 +79,7 @@
     <string name="update_download_failed">Não foi possível baixar a atualização</string>
     <string name="update_install_failed">Não foi possível iniciar o instalador</string>
     <string name="update_installer_failed">Não foi possível instalar a atualização</string>
-    <string name="update_pending">Atualização disponível</string>
+    <string name="update_pending">Atualização pendente</string>
     <string name="settings_release_overview">Notas da versão e opções de instalação</string>
     <string name="general">Geral</string>
     <string name="updates_title">Atualização do app</string>
@@ -86,7 +87,8 @@
     <string name="update_error_title">Algo deu errado</string>
     <string name="updates_version">Versão</string>
     <string name="updates_size">Tamanho</string>
-    <string name="updates_date">Data de lançamento</string>
+    <string name="updates_date">Data</string>
+    <string name="updates_last_check">Última procura de atualizações bem-sucedida</string>
     <string name="updates_installing_description">O instalador pode pedir sua confirmação</string>
     <string name="download_update">Baixar atualização</string>
     <string name="install_update">Instalar atualização</string>
@@ -238,5 +240,6 @@
     <string name="carrier_magalog">MagaLog</string>
     <string name="ko_fi">Ko-fi</string>
     <string name="license_label">Licença Pública Geral GNU v3.0</string>
+    <string name="backup_delete_error">Não foi possível remover o backup antigo. Tente novamente.</string>
     <string name="backup_fetch_error">Não foi possível buscar backups. Verifique sua conexão.</string>
 </resources>

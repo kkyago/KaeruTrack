@@ -123,6 +123,8 @@ fun KaeruTabsScreen(
     var cloudBackups by remember { mutableStateOf<List<BackupFile>>(emptyList()) }
     val scope = rememberCoroutineScope()
     val backupFetchError = stringResource(R.string.backup_fetch_error)
+    val backupDeleteError = stringResource(R.string.backup_delete_error)
+    val noBackupFound = stringResource(R.string.no_backup_found)
 
     if (showEditDialog) {
         EditProfileDialog(
@@ -356,9 +358,18 @@ fun KaeruTabsScreen(
                         android.widget.Toast.makeText(context, "Iniciando backup...", android.widget.Toast.LENGTH_SHORT).show()
                         val jsonBackup = viewModel.exportDatabaseToJson()
                         val existingBackups = driveHelper.listBackups()
-
+                        if (existingBackups == null) {
+                            android.widget.Toast.makeText(context, backupFetchError, android.widget.Toast.LENGTH_SHORT).show()
+                            currentBackupFlow = BackupFlow.NONE
+                            return@launch
+                        }
                         if (existingBackups.size >= 5) {
-                            driveHelper.deleteFile(existingBackups.last().id)
+                            val deleted = driveHelper.deleteFile(existingBackups.last().id)
+                            if (!deleted) {
+                                android.widget.Toast.makeText(context, backupDeleteError, android.widget.Toast.LENGTH_SHORT).show()
+                                currentBackupFlow = BackupFlow.NONE
+                                return@launch
+                            }
                         }
 
                         val success = driveHelper.uploadBackup(jsonBackup)
@@ -380,7 +391,7 @@ fun KaeruTabsScreen(
                     scope.launch {
                         android.widget.Toast.makeText(context, "Buscando backups...", android.widget.Toast.LENGTH_SHORT).show()
                         val realBackups = driveHelper.listBackups()
-                        if (realBackups.isEmpty()) {
+                        if (realBackups == null) {
                             android.widget.Toast.makeText(context, backupFetchError, android.widget.Toast.LENGTH_SHORT).show()
                             currentBackupFlow = BackupFlow.NONE
                             return@launch
@@ -436,6 +447,12 @@ fun KaeruTabsScreen(
                         android.widget.Toast.makeText(context, "Restaurando...", android.widget.Toast.LENGTH_SHORT).show()
 
                         val existing = driveHelper.listBackups()
+
+                        if (existing == null) {
+                            android.widget.Toast.makeText(context, backupFetchError, android.widget.Toast.LENGTH_SHORT).show()
+                            currentBackupFlow = BackupFlow.NONE
+                            return@launch
+                        }
                         val latest = existing.firstOrNull()
 
                         if (latest != null) {
@@ -453,7 +470,7 @@ fun KaeruTabsScreen(
                                 android.widget.Toast.makeText(context, "Erro ao baixar arquivo.", android.widget.Toast.LENGTH_SHORT).show()
                             }
                         } else {
-                            android.widget.Toast.makeText(context, "Nenhum backup encontrado.", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, noBackupFound, android.widget.Toast.LENGTH_SHORT).show()
                         }
                         currentBackupFlow = BackupFlow.NONE
                     }
@@ -463,7 +480,7 @@ fun KaeruTabsScreen(
                         android.widget.Toast.makeText(context, "Buscando backups...", android.widget.Toast.LENGTH_SHORT).show()
 
                         val realBackups = driveHelper.listBackups()
-                        if (realBackups.isEmpty()) {
+                        if (realBackups == null) {
                             android.widget.Toast.makeText(context, backupFetchError, android.widget.Toast.LENGTH_SHORT).show()
                             currentBackupFlow = BackupFlow.NONE
                             return@launch

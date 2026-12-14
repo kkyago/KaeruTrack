@@ -30,16 +30,17 @@ class GoogleDriveHelper(private val context: Context) {
         ).setApplicationName("Kaeru Track").build()
     }
 
-    suspend fun listBackups(): List<File> = withContext(Dispatchers.IO) {
+    suspend fun listBackups(): List<File>? = withContext(Dispatchers.IO) {
         try {
-            driveService?.files()?.list()?.apply {
+            val service = driveService ?: return@withContext null
+            service.files().list().apply {
                 spaces = "appDataFolder"
                 fields = "files(id, name, modifiedTime)"
                 orderBy = "modifiedTime desc"
-            }?.execute()?.files ?: emptyList()
+            }.execute().files ?: emptyList()
         } catch (e: Exception) {
             e.printStackTrace()
-            emptyList()
+            null
         }
     }
 
@@ -76,11 +77,14 @@ class GoogleDriveHelper(private val context: Context) {
         }
     }
 
-    suspend fun deleteFile(fileId: String) = withContext(Dispatchers.IO) {
+    suspend fun deleteFile(fileId: String): Boolean = withContext(Dispatchers.IO) {
         try {
-            driveService?.files()?.delete(fileId)?.execute()
+            val service = driveService ?: return@withContext false
+            service.files().delete(fileId).execute()
+            true
         } catch (e: Exception) {
             e.printStackTrace()
+            false
         }
     }
 

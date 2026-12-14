@@ -34,6 +34,7 @@ import com.kaeru.app.R
 import com.kaeru.app.tracking.TrackingViewModel
 import com.kaeru.app.ui.theme.KaeruPaletteStyle
 import com.kaeru.app.ui.theme.KaeruTrackTheme
+import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.rememberDynamicColorScheme
 
 enum class KaeruThemeMode {
@@ -442,6 +443,7 @@ fun PaletteItem(
     val previewScheme = rememberDynamicColorScheme(
         seedColor = seed,
         isDark = isSystemDark,
+        specVersion = ColorSpec.SpecVersion.SPEC_2025,
         style = paletteStyle.toMaterialKolor(seed)
     )
 

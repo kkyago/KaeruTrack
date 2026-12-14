@@ -60,6 +60,11 @@ fun KaeruTrackTheme(
 ) {
     val context = LocalContext.current
 
+    val systemScheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else {
+        null
+    }
     val themeColor = seedColor ?: DefaultThemeColor
     // With no custom color selected, Metrolist resolves DYNAMIC to TonalSpot (it has no artwork seed here).
     val resolvedStyle = if (themeColor == DefaultThemeColor && paletteStyle == KaeruPaletteStyle.DYNAMIC) {
@@ -71,13 +76,19 @@ fun KaeruTrackTheme(
     val useSystemDynamicColor =
         themeColor == DefaultThemeColor &&
             resolvedStyle == PaletteStyle.TonalSpot &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            systemScheme != null
 
+    // Other styles must still start from the wallpaper color when the user did not pick one.
+    val effectiveSeed = if (themeColor == DefaultThemeColor && systemScheme != null) {
+        systemScheme.primary
+    } else {
+        themeColor
+    }
     val baseColorScheme = if (useSystemDynamicColor) {
-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        systemScheme!!
     } else {
         rememberDynamicColorScheme(
-            seedColor = themeColor,
+            seedColor = effectiveSeed,
             isDark = darkTheme,
             specVersion = ColorSpec.SpecVersion.SPEC_2025,
             style = resolvedStyle
