@@ -198,6 +198,7 @@ class TrackingViewModel(
 
     fun clearSessionCpf() {
         currentCpf = null
+        trackingResult = null
     }
     var showMagalogCpfDialog by mutableStateOf(false)
     private var pendingMagalogCode by mutableStateOf("")
@@ -368,10 +369,16 @@ class TrackingViewModel(
                     trackingResult = response
                     updateHistoryStatusIfExists(cleanCode, response)
                 } else {
-                    if (cleanCode.length >= 10 && cleanCode.all { it.isDigit() } && providedCpf != null) {
+                    if (isNumericCode && providedCpf != null) {
                         trackingError = TrackingError.INVALID_CPF
-                        pendingJtCode = cleanCode
-                        showCpfDialog = true
+                        if (isMagalogManual) {
+                            pendingMagalogCode = cleanCode
+                            pendingMagalogCarrier = resolvedCarrier
+                            showMagalogCpfDialog = true
+                        } else {
+                            pendingJtCode = cleanCode
+                            showCpfDialog = true
+                        }
                     } else {
                         trackingError = TrackingError.NOT_FOUND
                     }
