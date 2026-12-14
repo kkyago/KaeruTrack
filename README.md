@@ -13,6 +13,12 @@
 
 <br>
 
+<div style="display: flex; gap: 0.5rem; align-items: center;">
+  <a href="https://www.coderabbit.ai/"><img src="assets/coderabbit-powered.svg" alt="Reviews powered by CodeRabbit" height="32" /></a>
+</div>
+
+<br>
+
 > [!WARNING]
 >
 > <details>
