@@ -195,6 +195,10 @@ class TrackingViewModel(
     var showCpfDialog by mutableStateOf(false)
     var pendingJtCode by mutableStateOf("")
     var currentCpf by mutableStateOf<String?>(null)
+
+    fun clearSessionCpf() {
+        currentCpf = null
+    }
     var showMagalogCpfDialog by mutableStateOf(false)
     private var pendingMagalogCode by mutableStateOf("")
     private var pendingMagalogCarrier by mutableStateOf("")
@@ -366,6 +370,7 @@ class TrackingViewModel(
                 } else {
                     if (cleanCode.length >= 10 && cleanCode.all { it.isDigit() } && providedCpf != null) {
                         trackingError = TrackingError.INVALID_CPF
+                        pendingJtCode = cleanCode
                         showCpfDialog = true
                     } else {
                         trackingError = TrackingError.NOT_FOUND

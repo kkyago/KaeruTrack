@@ -234,6 +234,8 @@ fun KaeruNavGraph(
         activity?.intent?.let { intent ->
             val trackingCode = intent.getStringExtra("tracking_code")
             if (!trackingCode.isNullOrBlank()) {
+                // Intents can come from any app: never reuse a CPF typed for another lookup.
+                viewModel.clearSessionCpf()
                 navController.navigate("result_screen/$trackingCode?carrier=Auto")
                 intent.removeExtra("tracking_code")
             }
