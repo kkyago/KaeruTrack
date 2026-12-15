@@ -363,18 +363,15 @@ fun KaeruTabsScreen(
                             currentBackupFlow = BackupFlow.NONE
                             return@launch
                         }
-                        if (existingBackups.size >= 5) {
-                            val deleted = driveHelper.deleteFile(existingBackups.last().id)
-                            if (!deleted) {
-                                android.widget.Toast.makeText(context, backupDeleteError, android.widget.Toast.LENGTH_SHORT).show()
-                                currentBackupFlow = BackupFlow.NONE
-                                return@launch
-                            }
-                        }
-
                         val success = driveHelper.uploadBackup(jsonBackup)
 
                         if (success) {
+                            if (existingBackups.size >= 5) {
+                                val deleted = driveHelper.deleteFile(existingBackups.last().id)
+                                if (!deleted) {
+                                    android.widget.Toast.makeText(context, backupDeleteError, android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            }
                             viewModel.logBackupEvent(
                                 type = "NA NUVEM",
                                 action = "BACKUP",
@@ -458,14 +455,17 @@ fun KaeruTabsScreen(
                         if (latest != null) {
                             val downloadedJson = driveHelper.restoreBackup(latest.id)
                             if (downloadedJson != null) {
-                                viewModel.importJsonToDatabase(downloadedJson)
-
-                                viewModel.logBackupEvent(
-                                    type = "DA NUVEM",
-                                    action = "RESTAURADO",
-                                    fileName = "${System.currentTimeMillis()}.json"
-                                )
-                                android.widget.Toast.makeText(context, "Pacotes restaurados!", android.widget.Toast.LENGTH_SHORT).show()
+                                val imported = viewModel.importJsonToDatabase(downloadedJson)
+                                if (imported) {
+                                    viewModel.logBackupEvent(
+                                        type = "DA NUVEM",
+                                        action = "RESTAURADO",
+                                        fileName = "${System.currentTimeMillis()}.json"
+                                    )
+                                    android.widget.Toast.makeText(context, "Pacotes restaurados!", android.widget.Toast.LENGTH_SHORT).show()
+                                } else {
+                                    android.widget.Toast.makeText(context, "Erro ao restaurar", android.widget.Toast.LENGTH_SHORT).show()
+                                }
                             } else {
                                 android.widget.Toast.makeText(context, "Erro ao baixar arquivo.", android.widget.Toast.LENGTH_SHORT).show()
                             }
@@ -511,14 +511,17 @@ fun KaeruTabsScreen(
                         val downloadedJson = driveHelper.restoreBackup(selectedBackup.id)
 
                         if (downloadedJson != null) {
-                            viewModel.importJsonToDatabase(downloadedJson)
-
-                            viewModel.logBackupEvent(
-                                type = "DA NUVEM",
-                                action = "RESTAURADO",
-                                fileName = "${System.currentTimeMillis()}.json"
-                            )
-                            android.widget.Toast.makeText(context, "Pacotes restaurados!", android.widget.Toast.LENGTH_SHORT).show()
+                            val imported = viewModel.importJsonToDatabase(downloadedJson)
+                            if (imported) {
+                                viewModel.logBackupEvent(
+                                    type = "DA NUVEM",
+                                    action = "RESTAURADO",
+                                    fileName = "${System.currentTimeMillis()}.json"
+                                )
+                                android.widget.Toast.makeText(context, "Pacotes restaurados!", android.widget.Toast.LENGTH_SHORT).show()
+                            } else {
+                                android.widget.Toast.makeText(context, "Erro ao restaurar", android.widget.Toast.LENGTH_SHORT).show()
+                            }
                         } else {
                             android.widget.Toast.makeText(context, "Erro ao restaurar", android.widget.Toast.LENGTH_SHORT).show()
                         }

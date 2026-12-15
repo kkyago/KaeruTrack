@@ -17,6 +17,7 @@ import okhttp3.CookieJar
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json
+import java.io.IOException
 
 class TrackingRepository(private val context: Context) {
 
@@ -480,21 +481,34 @@ class TrackingRepository(private val context: Context) {
     }
 
     private fun fetchMagalogSummary(url: String): List<MagalogSummaryResponse> {
-        return try {
+        val response = try {
             client.newCall(
                 Request.Builder()
                     .url(url)
                     .addHeader("User-Agent", "Mozilla/5.0")
                     .addHeader("Referer", "https://rastreio.magalog.com.br/")
                     .build()
-            ).execute().use { response ->
-                if (!response.isSuccessful) return emptyList()
-                val body = response.body?.string() ?: return emptyList()
-                jsonParser.decodeFromString<List<MagalogSummaryResponse>>(body)
-            }
+            ).execute()
+        } catch (e: IOException) {
+            throw e
         } catch (e: Exception) {
-            e.printStackTrace()
-            emptyList()
+            throw IOException("Magalog summary request failed", e)
+        }
+
+        return response.use {
+            if (!it.isSuccessful) {
+                if (it.code == 429 || it.code >= 500) {
+                    throw IOException("Magalog summary HTTP ${it.code}")
+                }
+                return emptyList()
+            }
+            val body = it.body?.string() ?: return emptyList()
+            if (body.isBlank()) return emptyList()
+            try {
+                jsonParser.decodeFromString<List<MagalogSummaryResponse>>(body)
+            } catch (e: Exception) {
+                throw IOException("Magalog summary parse failed", e)
+            }
         }
     }
 

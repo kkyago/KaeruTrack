@@ -45,6 +45,7 @@ import com.kaeru.app.data.utils.GithubRelease
 import com.kaeru.app.data.utils.UpdateManager
 import com.kaeru.app.tracking.TrackingRepository
 import com.kaeru.app.tracking.TrackingViewModel
+import com.kaeru.app.tracking.NotificationIntent
 import com.kaeru.app.tracking.database.AppDatabase
 import com.kaeru.app.ui.screens.*
 import com.kaeru.app.ui.screens.settings.*
@@ -210,7 +211,7 @@ class MainActivity : ComponentActivity() {
 // rotas
 object Routes {
     const val HOME = "home_screen"
-    const val RESULT = "result_screen/{code}?carrier={carrier}"
+    const val RESULT = "result_screen/{code}?carrier={carrier}&allowSavedCpf={allowSavedCpf}"
     const val SETTINGS = "settings_screen"
     const val APPEARANCE = "appearance_screen"
     const val THEME = "theme_screen"
@@ -232,12 +233,17 @@ fun KaeruNavGraph(
     var settingsHighlightId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(intentVersion) {
         activity?.intent?.let { intent ->
-            val trackingCode = intent.getStringExtra("tracking_code")
+            val trackingCode = intent.getStringExtra(NotificationIntent.EXTRA_TRACKING_CODE)
             if (!trackingCode.isNullOrBlank()) {
+                // Only a notification created by this app may reuse the CPF saved for a package.
+                val allowSavedCpf = NotificationIntent.isTrusted(context, intent)
                 // Intents can come from any app: never reuse a CPF typed for another lookup.
                 viewModel.clearSessionCpf()
-                navController.navigate("result_screen/$trackingCode?carrier=Auto")
-                intent.removeExtra("tracking_code")
+                navController.navigate(
+                    "result_screen/$trackingCode?carrier=Auto&allowSavedCpf=$allowSavedCpf"
+                )
+                intent.removeExtra(NotificationIntent.EXTRA_TRACKING_CODE)
+                intent.removeExtra(NotificationIntent.EXTRA_TOKEN)
             }
         }
     }
@@ -334,14 +340,20 @@ fun KaeruNavGraph(
                 navArgument("carrier") {
                     type = NavType.StringType
                     defaultValue = "Auto"
+                },
+                navArgument("allowSavedCpf") {
+                    type = NavType.BoolType
+                    defaultValue = true
                 })
         ) { backStackEntry ->
             val code = backStackEntry.arguments?.getString("code") ?: ""
             val carrier = backStackEntry.arguments?.getString("carrier") ?: "Auto"
+            val allowSavedCpf = backStackEntry.arguments?.getBoolean("allowSavedCpf") ?: true
 
             ResultScreen(
                 trackingCode = code,
                 carrier = carrier,
+                allowSavedCpf = allowSavedCpf,
                 viewModel = viewModel,
                 onBack = {
                     navController.popBackStack()

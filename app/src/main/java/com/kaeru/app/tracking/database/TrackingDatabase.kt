@@ -10,6 +10,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -69,6 +70,13 @@ interface TrackingDao {
     suspend fun deleteTracking(code: String)
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(trackings: List<TrackingEntity>)
+    @Query("DELETE FROM tracking_history")
+    suspend fun deleteAllTracking()
+    @Transaction
+    suspend fun replaceAllTracking(trackings: List<TrackingEntity>) {
+        deleteAllTracking()
+        insertAll(trackings)
+    }
     @Query("UPDATE tracking_history SET description = :newDescription WHERE code = :code")
     suspend fun updateDescription(code: String, newDescription: String)
     @Query("SELECT cpf FROM tracking_history WHERE code = :code")

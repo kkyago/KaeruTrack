@@ -58,7 +58,8 @@ fun ResultScreen(
     trackingCode: String,
     carrier: String,
     viewModel: TrackingViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    allowSavedCpf: Boolean = true
 ) {
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
@@ -73,9 +74,9 @@ fun ResultScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var tempName by remember { mutableStateOf(savedItem?.description ?: "") }
 
-    LaunchedEffect(trackingCode) {
+    LaunchedEffect(trackingCode, allowSavedCpf) {
         if (viewModel.trackingResult?.tracking_code != trackingCode) {
-            viewModel.trackPackage(trackingCode, carrier = carrier)
+            viewModel.trackPackage(trackingCode, carrier = carrier, allowSavedCpf = allowSavedCpf)
         }
     }
 
@@ -388,7 +389,7 @@ fun ResultScreen(
                 ErrorScreen(
                     error = viewModel.trackingError ?: TrackingError.UNSUPPORTED_CODE,
                     code = trackingCode,
-                    onRetry = { viewModel.trackPackage(trackingCode, carrier = carrier) },
+                    onRetry = { viewModel.trackPackage(trackingCode, carrier = carrier, allowSavedCpf = allowSavedCpf) },
                     onBack = onBack
                 )
             }
