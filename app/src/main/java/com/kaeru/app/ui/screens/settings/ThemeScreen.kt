@@ -444,7 +444,7 @@ fun PaletteItem(
         seedColor = seed,
         isDark = isSystemDark,
         specVersion = ColorSpec.SpecVersion.SPEC_2025,
-        style = paletteStyle.toMaterialKolor(seed)
+        style = paletteStyle.toMaterialKolor()
     )
 
     val cornerRadius by animateDpAsState(

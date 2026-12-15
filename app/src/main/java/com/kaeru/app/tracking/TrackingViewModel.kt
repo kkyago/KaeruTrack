@@ -140,9 +140,9 @@ class TrackingViewModel(
     private val _isAmoled = MutableStateFlow(prefs.getBoolean("is_amoled", false))
     val isAmoled: StateFlow<Boolean> = _isAmoled.asStateFlow()
     private val _paletteStyle = MutableStateFlow(
-        KaeruPaletteStyle.valueOf(
-            prefs.getString("palette_style", KaeruPaletteStyle.TONAL_SPOT.name) ?: KaeruPaletteStyle.TONAL_SPOT.name
-        )
+        prefs.getString("palette_style", null)
+            ?.let { name -> runCatching { KaeruPaletteStyle.valueOf(name) }.getOrNull() }
+            ?: KaeruPaletteStyle.TONAL_SPOT
     )
     val paletteStyle: StateFlow<KaeruPaletteStyle> = _paletteStyle.asStateFlow()
     fun setThemeMode(mode: KaeruThemeMode) {

@@ -106,7 +106,6 @@
     <string name="color_palette">Color palette</string>
     <string name="theme_palette_style">Palette style</string>
     <string name="theme_palette_style_summary">Change how the app combines generated theme colors</string>
-    <string name="theme_palette_dynamic">Dynamic</string>
     <string name="theme_palette_tonal_spot">Tonal spot</string>
     <string name="theme_palette_vibrant">Vibrant</string>
     <string name="theme_palette_expressive">Expressive</string>

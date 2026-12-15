@@ -103,7 +103,6 @@
     <string name="color_palette">Paleta de cores</string>
     <string name="theme_palette_style">Estilo da paleta</string>
     <string name="theme_palette_style_summary">Altere a forma como o aplicativo combina as cores geradas para o tema</string>
-    <string name="theme_palette_dynamic">Dinâmica</string>
     <string name="theme_palette_tonal_spot">Tonal spot</string>
     <string name="theme_palette_vibrant">Vibrante</string>
     <string name="theme_palette_expressive">Expressiva</string>

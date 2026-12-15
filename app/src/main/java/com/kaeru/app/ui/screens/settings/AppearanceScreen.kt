@@ -238,7 +238,6 @@ private fun filterLabel(filter: TrackingFilter): String = when (filter) {
 
 @Composable
 private fun paletteStyleLabel(style: KaeruPaletteStyle): String = when (style) {
-    KaeruPaletteStyle.DYNAMIC -> stringResource(R.string.theme_palette_dynamic)
     KaeruPaletteStyle.TONAL_SPOT -> stringResource(R.string.theme_palette_tonal_spot)
     KaeruPaletteStyle.VIBRANT -> stringResource(R.string.theme_palette_vibrant)
     KaeruPaletteStyle.EXPRESSIVE -> stringResource(R.string.theme_palette_expressive)

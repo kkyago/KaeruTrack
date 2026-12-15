@@ -6,17 +6,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
-import com.materialkolor.hct.Hct
 import com.materialkolor.rememberDynamicColorScheme
 
 val DefaultThemeColor = Color(0xFF006C4C)
 
 enum class KaeruPaletteStyle {
-    DYNAMIC,
     TONAL_SPOT,
     VIBRANT,
     EXPRESSIVE,
@@ -26,8 +23,7 @@ enum class KaeruPaletteStyle {
     NEUTRAL,
     CONTENT;
 
-    fun toMaterialKolor(seedColor: Color): PaletteStyle = when (this) {
-        DYNAMIC -> dynamicPaletteStyle(seedColor)
+    fun toMaterialKolor(): PaletteStyle = when (this) {
         TONAL_SPOT -> PaletteStyle.TonalSpot
         VIBRANT -> PaletteStyle.Vibrant
         EXPRESSIVE -> PaletteStyle.Expressive
@@ -36,17 +32,6 @@ enum class KaeruPaletteStyle {
         MONOCHROME -> PaletteStyle.Monochrome
         NEUTRAL -> PaletteStyle.Neutral
         CONTENT -> PaletteStyle.Content
-    }
-}
-
-// Metrolist's DYNAMIC style picks a palette from the seed's chroma (its artwork seed);
-// KaeruTrack has no artwork, so the selected seed plays that role.
-private fun dynamicPaletteStyle(seedColor: Color): PaletteStyle {
-    val chroma = Hct.fromInt(seedColor.toArgb()).chroma
-    return when {
-        chroma < 24.0 -> PaletteStyle.Neutral
-        chroma < 48.0 -> PaletteStyle.TonalSpot
-        else -> PaletteStyle.Vibrant
     }
 }
 
@@ -66,13 +51,8 @@ fun KaeruTrackTheme(
         null
     }
     val themeColor = seedColor ?: DefaultThemeColor
-    // With no custom color selected, Metrolist resolves DYNAMIC to TonalSpot (it has no artwork seed here).
-    val resolvedStyle = if (themeColor == DefaultThemeColor && paletteStyle == KaeruPaletteStyle.DYNAMIC) {
-        PaletteStyle.TonalSpot
-    } else {
-        paletteStyle.toMaterialKolor(themeColor)
-    }
-    // TonalSpot with the default color is the system wallpaper theme, not a palette generated from green.
+    val resolvedStyle = paletteStyle.toMaterialKolor()
+    // TonalSpot with the default color follows the system wallpaper theme instead of a palette generated from green.
     val useSystemDynamicColor =
         themeColor == DefaultThemeColor &&
             resolvedStyle == PaletteStyle.TonalSpot &&
