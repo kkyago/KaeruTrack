@@ -59,9 +59,10 @@ fun KaeruActivityChart(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
-            .height(240.dp)
+            .height(248.dp)
             .horizontalScroll(scrollState)
             .clip(MaterialTheme.shapes.medium)
+            .padding(top = 12.dp, end = 12.dp)
     ) {
         if (xData.isEmpty() || yData.isEmpty()) {
             Text("Sem dados no período", color = MaterialTheme.colorScheme.onSurfaceVariant)
