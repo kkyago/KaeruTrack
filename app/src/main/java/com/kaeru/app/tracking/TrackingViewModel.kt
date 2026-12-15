@@ -385,6 +385,7 @@ class TrackingViewModel(
                         code = cleanCode,
                         response = response,
                         expectedSavedAt = savedItem?.savedAt,
+                        expectedUpdatedAt = savedItem?.updatedAt,
                         expectedRestoreGeneration = restoreGenerationAtStart,
                         cpfToPersist = if (providedCpf != null) currentCpf else null
                     )
@@ -539,17 +540,22 @@ class TrackingViewModel(
 
             toRefresh.map { encomenda ->
                 async(Dispatchers.IO) {
+                    val generationAtStart = restoreGeneration
                     try {
                         val response = repository.trackPackage(encomenda.code, forceRefresh = true, carrier = encomenda.carrier, cpf = encomenda.cpf)
-                        val latestEvent = response?.events?.firstOrNull()
-                        if (latestEvent != null) {
-                            val updatedItem = encomenda.copy(
-                                lastStatus = latestEvent.status ?: encomenda.lastStatus,
-                                lastDate = "${latestEvent.date ?: ""} ${latestEvent.time ?: ""}".trim(),
-                                savedAt = System.currentTimeMillis()
+                        if (response != null) {
+                            response.carrier = encomenda.carrier
+                            updateHistoryStatusIfExists(
+                                code = encomenda.code,
+                                response = response,
+                                expectedSavedAt = encomenda.savedAt,
+                                expectedUpdatedAt = encomenda.updatedAt,
+                                expectedRestoreGeneration = generationAtStart,
+                                cpfToPersist = null
                             )
-                            dao.insertTracking(updatedItem)
                         }
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
                     } catch (e: Exception) { e.printStackTrace() }
                 }
             }.awaitAll()
@@ -589,24 +595,34 @@ class TrackingViewModel(
         code: String,
         response: TrackingResponse,
         expectedSavedAt: Long?,
+        expectedUpdatedAt: Long?,
         expectedRestoreGeneration: Int,
         cpfToPersist: String?
     ) {
         // Only update packages that were already saved when this lookup started.
-        if (expectedSavedAt == null) return
+        if (expectedSavedAt == null || expectedUpdatedAt == null) return
         val currentItem = dao.getTrackingById(code) ?: return
         // A restore may have replaced this row while the lookup was in flight.
         if (currentItem.savedAt != expectedSavedAt) return
+        if (currentItem.updatedAt != expectedUpdatedAt) return
         if (restoreGeneration != expectedRestoreGeneration) return
         val latestEvent = response.events?.firstOrNull() ?: return
         val firstEvent = response.events?.lastOrNull() ?: return
 
+        val newLastStatus = latestEvent.status ?: currentItem.lastStatus
+        val newLastDate = "${latestEvent.date ?: ""} ${latestEvent.time ?: ""}".trim()
+        val newFirstDate = "${firstEvent.date ?: ""} ${firstEvent.time ?: ""}".trim()
+        val trackingChanged = newLastStatus != currentItem.lastStatus ||
+            newLastDate != currentItem.lastDate ||
+            newFirstDate != currentItem.firstDate ||
+            response.carrier != currentItem.carrier
         val updatedItem = currentItem.copy(
-            lastStatus = latestEvent.status ?: currentItem.lastStatus,
-            lastDate = "${latestEvent.date ?: ""} ${latestEvent.time ?: ""}".trim(),
-            firstDate = "${firstEvent.date ?: ""} ${firstEvent.time ?: ""}".trim(),
+            lastStatus = newLastStatus,
+            lastDate = newLastDate,
+            firstDate = newFirstDate,
             cpf = cpfToPersist ?: currentItem.cpf,
-            carrier = response.carrier
+            carrier = response.carrier,
+            updatedAt = if (trackingChanged) System.currentTimeMillis() else currentItem.updatedAt
         )
         dao.insertTracking(updatedItem)
     }

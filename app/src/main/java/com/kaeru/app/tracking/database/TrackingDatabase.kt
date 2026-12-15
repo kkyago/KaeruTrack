@@ -43,6 +43,12 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         db.execSQL("ALTER TABLE tracking_history ADD COLUMN notificationsEnabled INTEGER NOT NULL DEFAULT 1")
     }
 }
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE tracking_history ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("UPDATE tracking_history SET updatedAt = savedAt")
+    }
+}
 
 @Serializable
 @Entity(tableName = "tracking_history")
@@ -53,6 +59,7 @@ data class TrackingEntity(
     val lastDate: String,
     val firstDate: String? = null,
     val savedAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = savedAt,
     val cpf: String? = null,
     val carrier: String = "Auto",
     val notificationsEnabled: Boolean = true
@@ -60,7 +67,7 @@ data class TrackingEntity(
 
 @Dao
 interface TrackingDao {
-    @Query("SELECT * FROM tracking_history ORDER BY savedAt DESC")
+    @Query("SELECT * FROM tracking_history ORDER BY updatedAt DESC")
     fun getAllTracking(): Flow<List<TrackingEntity>>
     @Query("SELECT savedAt FROM tracking_history")
     fun getAllTrackingDates(): Flow<List<Long>>
@@ -86,7 +93,7 @@ interface TrackingDao {
     @Query("UPDATE tracking_history SET notificationsEnabled = :enabled WHERE code = :code")
     suspend fun updateNotificationStatus(code: String, enabled: Boolean)
 }
-@Database(entities = [TrackingEntity::class, BackupLog::class], version = 6, exportSchema = false)
+@Database(entities = [TrackingEntity::class, BackupLog::class], version = 7, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun trackingDao(): TrackingDao
@@ -101,7 +108,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "kaeru_track_database"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                     .build()
                 INSTANCE = instance
                 instance
