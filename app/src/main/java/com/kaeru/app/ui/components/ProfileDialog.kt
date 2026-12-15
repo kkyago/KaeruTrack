@@ -98,7 +98,6 @@ fun ProfileDialog(
     onMakeBackup: () -> Unit,
     onRestoreBackup: () -> Unit,
     onViewHistory: () -> Unit,
-    onPhotoClick: () -> Unit,
     onEditProfileClick: () -> Unit,
 ) {
     val dismissal = remember { AccountMenuDismissal() }
@@ -152,7 +151,6 @@ fun ProfileDialog(
                     onMakeBackup = onMakeBackup,
                     onRestoreBackup = onRestoreBackup,
                     onViewHistory = onViewHistory,
-                    onPhotoClick = onPhotoClick,
                     onEditProfileClick = onEditProfileClick,
                     modifier = Modifier.padding(14.dp),
                 )
@@ -211,7 +209,6 @@ private fun AccountMenuContent(
     onMakeBackup: () -> Unit,
     onRestoreBackup: () -> Unit,
     onViewHistory: () -> Unit,
-    onPhotoClick: () -> Unit,
     onEditProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -231,7 +228,6 @@ private fun AccountMenuContent(
                 onClick = {
                     onDismiss(if (isUserLoggedIn) onEditProfileClick else onLoginClick)
                 },
-                onAvatarClick = { onDismiss(onPhotoClick) },
                 onLogout = { showLogoutDialog = true },
             )
         }
@@ -323,7 +319,6 @@ private fun AccountMenuHero(
     userAvatar: String?,
     isUserLoggedIn: Boolean,
     onClick: () -> Unit,
-    onAvatarClick: () -> Unit,
     onLogout: () -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -358,7 +353,6 @@ private fun AccountMenuHero(
             modifier = Modifier
                 .size(64.dp)
                 .clip(avatarShape)
-                .clickable(onClick = onAvatarClick)
                 .graphicsLayer {
                     val value = reveal.value
                     val animatedScale = (0.6f + 0.4f * value) * pressScale
@@ -391,21 +385,30 @@ private fun AccountMenuHero(
         Spacer(Modifier.width(16.dp))
 
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = userName,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (userBio.isNotBlank()) {
+            if (isUserLoggedIn) {
                 Text(
-                    text = userBio,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colorScheme.onSurfaceVariant,
+                    text = userName,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+                if (userBio.isNotBlank()) {
+                    Text(
+                        text = userBio,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.sign_in_with_google),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colorScheme.onSurface,
                 )
             }
         }

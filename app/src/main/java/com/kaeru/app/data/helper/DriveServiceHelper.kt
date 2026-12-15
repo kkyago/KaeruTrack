@@ -30,26 +30,33 @@ class GoogleDriveHelper(private val context: Context) {
         ).setApplicationName("Kaeru Track").build()
     }
 
-    suspend fun listBackups(): List<File> = withContext(Dispatchers.IO) {
-        driveService?.files()?.list()?.apply {
-            spaces = "appDataFolder"
-            fields = "files(id, name, modifiedTime)"
-            orderBy = "modifiedTime desc"
-        }?.execute()?.files ?: emptyList()
+    suspend fun listBackups(): List<File>? = withContext(Dispatchers.IO) {
+        try {
+            val service = driveService ?: return@withContext null
+            service.files().list().apply {
+                spaces = "appDataFolder"
+                fields = "files(id, name, modifiedTime)"
+                orderBy = "modifiedTime desc"
+            }.execute().files ?: emptyList()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
     }
 
     suspend fun uploadBackup(jsonContent: String, fileIdToOverwrite: String? = null): Boolean = withContext(Dispatchers.IO) {
         try {
+            val service = driveService ?: return@withContext false
             val metadata = File().apply {
                 name = "${System.currentTimeMillis()}.json"
             }
             val content = ByteArrayContent.fromString("application/json", jsonContent)
 
             if (fileIdToOverwrite != null) {
-                driveService?.files()?.update(fileIdToOverwrite, metadata, content)?.execute()
+                service.files().update(fileIdToOverwrite, metadata, content).execute()
             } else {
                 metadata.parents = listOf("appDataFolder")
-                driveService?.files()?.create(metadata, content)?.execute()
+                service.files().create(metadata, content).execute()
             }
             true
         } catch (e: Exception) {
@@ -60,8 +67,9 @@ class GoogleDriveHelper(private val context: Context) {
 
     suspend fun restoreBackup(fileId: String): String? = withContext(Dispatchers.IO) {
         try {
+            val service = driveService ?: return@withContext null
             val outputStream = ByteArrayOutputStream()
-            driveService?.files()?.get(fileId)?.executeMediaAndDownloadTo(outputStream)
+            service.files().get(fileId).executeMediaAndDownloadTo(outputStream)
             outputStream.toString("UTF-8")
         } catch (e: Exception) {
             e.printStackTrace()
@@ -69,8 +77,15 @@ class GoogleDriveHelper(private val context: Context) {
         }
     }
 
-    suspend fun deleteFile(fileId: String) = withContext(Dispatchers.IO) {
-        driveService?.files()?.delete(fileId)?.execute()
+    suspend fun deleteFile(fileId: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val service = driveService ?: return@withContext false
+            service.files().delete(fileId).execute()
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
     }
 
     fun clearDrive() {

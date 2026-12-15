@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kaeru.app.R
+import com.kaeru.app.tracking.TrackingError
 import com.kaeru.app.tracking.TrackingEvent
 import com.kaeru.app.tracking.TrackingViewModel
 import com.kaeru.app.tracking.utils.DateUtils
@@ -99,7 +100,7 @@ fun ResultScreen(
                 TrackingShimmerSkeleton()
 
                 if (viewModel.showMagalogCpfDialog) {
-                    val isError = viewModel.errorMessage?.contains("CPF", ignoreCase = true) == true
+                    val isError = viewModel.trackingError == TrackingError.INVALID_CPF
                     CpfInputDialog(
                         title = if (isError) "CPF Incorreto" else "CPF Necessário",
                         message = if (isError) {
@@ -110,7 +111,7 @@ fun ResultScreen(
                         maxLength = 4,
                         onDismiss = {
                             viewModel.showMagalogCpfDialog = false
-                            viewModel.errorMessage = null
+                            viewModel.clearTrackingError()
                             onBack()
                         },
                         onSubmit = { cpfDigitado ->
@@ -120,7 +121,7 @@ fun ResultScreen(
                 }
 
                 if (viewModel.showCpfDialog) {
-                    val isError = viewModel.errorMessage?.contains("CPF", ignoreCase = true) == true
+                    val isError = viewModel.trackingError == TrackingError.INVALID_CPF
                     CpfInputDialog(
                         title = if (isError) stringResource(R.string.cpf_incorrect_title) else stringResource(
                             R.string.cpf_necessary_title
@@ -132,7 +133,7 @@ fun ResultScreen(
                         },
                         onDismiss = {
                             viewModel.showCpfDialog = false
-                            viewModel.errorMessage = null
+                            viewModel.clearTrackingError()
                             onBack()
                         },
                         onSubmit = { cpfDigitado ->
@@ -267,20 +268,6 @@ fun ResultScreen(
                         TrackingShimmerSkeleton()
                     }
 
-                    viewModel.errorMessage != null -> {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(viewModel.errorMessage ?: stringResource(R.string.error), color = primaryColor)
-                            Button(
-                                onClick = onBack,
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                            ) { Text(stringResource(R.string.back), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        }
-                    }
-
                     viewModel.trackingResult != null -> {
                         val result = viewModel.trackingResult!!
                         val events = result.events ?: emptyList()
@@ -399,7 +386,9 @@ fun ResultScreen(
         ) { padding ->
             Box(modifier = Modifier.padding(padding)) {
                 ErrorScreen(
+                    error = viewModel.trackingError ?: TrackingError.UNSUPPORTED_CODE,
                     code = trackingCode,
+                    onRetry = { viewModel.trackPackage(trackingCode, carrier = carrier) },
                     onBack = onBack
                 )
             }

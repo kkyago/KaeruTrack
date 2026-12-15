@@ -21,8 +21,12 @@ class UserPreferences(context: Context) {
         prefs.edit { putString("bio", bio) }
         _userBio.value = bio
     }
-    fun saveAvatar(uri: String) {
-        prefs.edit { putString("avatar_uri", uri) }
+    fun saveAvatar(uri: String?) {
+        if (uri.isNullOrBlank()) {
+            prefs.edit { remove("avatar_uri") }
+        } else {
+            prefs.edit { putString("avatar_uri", uri) }
+        }
         _userAvatar.value = uri
     }
     private val LANGUAGE_KEY = "app_language"

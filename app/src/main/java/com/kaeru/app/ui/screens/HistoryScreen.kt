@@ -171,6 +171,7 @@ fun HistoryScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             Column(
                 horizontalAlignment = Alignment.End,
@@ -206,6 +207,7 @@ fun HistoryScreen(
                         )
                     },
                     text = { Text(stringResource(R.string.add_package)) },
+                    shape = CircleShape,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -217,6 +219,7 @@ fun HistoryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(backgroundColor)
+                .padding(paddingValues)
                 .padding(horizontal = 16.dp),
             contentPadding = PaddingValues(
                 top = LocalFloatingTopBarInset.current,
@@ -294,12 +297,7 @@ fun HistoryScreen(
                     EmptyHistoryState(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .fillParentMaxHeight(1f),
-                        onTrackClick = if (history.isEmpty()) {
-                            { showAddSheet = true }
-                        } else {
-                            null
-                        }
+                            .fillParentMaxHeight(1f)
                     )
                 }
             } else {
@@ -667,8 +665,7 @@ private fun SwipeToDeleteBox(
 
 @Composable
 fun EmptyHistoryState(
-    modifier: Modifier = Modifier,
-    onTrackClick: (() -> Unit)? = null
+    modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier,
@@ -696,17 +693,5 @@ fun EmptyHistoryState(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
-        if (onTrackClick != null) {
-            Spacer(modifier = Modifier.height(24.dp))
-            FilledTonalButton(onClick = onTrackClick) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.track_first_package))
-            }
-        }
     }
 }

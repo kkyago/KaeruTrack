@@ -2,6 +2,7 @@ package com.kaeru.app
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -73,6 +74,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private var navIntentVersion by mutableIntStateOf(0)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        navIntentVersion++
+    }
+
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { _: Boolean -> }
@@ -117,6 +126,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by trackingViewModel.themeMode.collectAsState()
             val isAmoled by trackingViewModel.isAmoled.collectAsState()
             val themeColorInt by trackingViewModel.currentThemeColor.collectAsState()
+            val paletteStyle by trackingViewModel.paletteStyle.collectAsState()
             val useDarkTheme = when (themeMode) {
                 KaeruThemeMode.LIGHT -> false
                 KaeruThemeMode.DARK -> true
@@ -135,7 +145,8 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(checkUpdatesEnabled) {
                 if (checkUpdatesEnabled) {
                     TrackingViewModel.scheduleUpdateWorker(context)
-                    trackingViewModel.setUpdateRelease(updateManager.checkForUpdate())
+                    updateManager.checkForUpdateResult()
+                        .onSuccess { trackingViewModel.setUpdateRelease(it) }
                 }
             }
 
@@ -157,7 +168,8 @@ class MainActivity : ComponentActivity() {
             KaeruTrackTheme(
                 darkTheme = useDarkTheme,
                 pureBlack = isAmoled,
-                seedColor = Color(themeColorInt)
+                seedColor = Color(themeColorInt),
+                paletteStyle = paletteStyle
             ) {
                 var showSplash by remember { mutableStateOf(true) }
                 if (showSplash) {
@@ -180,7 +192,11 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        KaeruNavGraph(viewModel = trackingViewModel, updateRelease = updateRelease)
+                        KaeruNavGraph(
+                            viewModel = trackingViewModel,
+                            updateRelease = updateRelease,
+                            intentVersion = navIntentVersion
+                        )
                         if (showChangelog) {
                             ChangelogSheet(onDismiss = { showChangelog = false })
                         }
@@ -205,15 +221,21 @@ object Routes {
 }
 
 @Composable
-fun KaeruNavGraph(viewModel: TrackingViewModel, updateRelease: GithubRelease?) {
+fun KaeruNavGraph(
+    viewModel: TrackingViewModel,
+    updateRelease: GithubRelease?,
+    intentVersion: Int = 0
+) {
     val navController = rememberNavController()
     val context = LocalContext.current
     val activity = context as? ComponentActivity
     var settingsHighlightId by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(intentVersion) {
         activity?.intent?.let { intent ->
             val trackingCode = intent.getStringExtra("tracking_code")
             if (!trackingCode.isNullOrBlank()) {
+                // Intents can come from any app: never reuse a CPF typed for another lookup.
+                viewModel.clearSessionCpf()
                 navController.navigate("result_screen/$trackingCode?carrier=Auto")
                 intent.removeExtra("tracking_code")
             }

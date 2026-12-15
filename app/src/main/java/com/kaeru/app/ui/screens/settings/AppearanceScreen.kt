@@ -19,6 +19,7 @@ import com.kaeru.app.ui.components.IconSwitch
 import com.kaeru.app.ui.components.Material3SettingsGroup
 import com.kaeru.app.ui.components.Material3SettingsItem
 import com.kaeru.app.ui.screens.TrackingFilter
+import com.kaeru.app.ui.theme.KaeruPaletteStyle
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -34,8 +35,10 @@ fun AppearanceScreen(
     val floatingTopBar by viewModel.floatingTopBar.collectAsState()
     val currentTab by viewModel.defaultOpenTab.collectAsState()
     val currentFilter by viewModel.defaultHistoryFilter.collectAsState()
+    val paletteStyle by viewModel.paletteStyle.collectAsState()
     var showTabMenu by remember { mutableStateOf(false) }
     var showFilterMenu by remember { mutableStateOf(false) }
+    var showPaletteMenu by remember { mutableStateOf(false) }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
@@ -84,8 +87,30 @@ fun AppearanceScreen(
                             onClick = onEditColorsClick
                         )
                     )
+                    add(
+                        Material3SettingsItem(
+                            id = "palette_style",
+                            title = { Text(stringResource(R.string.theme_palette_style)) },
+                            description = { Text(stringResource(R.string.theme_palette_style_summary)) },
+                            valueLabel = paletteStyleLabel(paletteStyle),
+                            onClick = { showPaletteMenu = true },
+                            menuExpanded = showPaletteMenu,
+                            menu = { anchorOffset ->
+                                ExpressiveSelectionMenu(
+                                    expanded = showPaletteMenu,
+                                    onDismissRequest = { showPaletteMenu = false },
+                                    options = KaeruPaletteStyle.entries,
+                                    selectedOption = paletteStyle,
+                                    onOptionSelected = { viewModel.setPaletteStyle(it) },
+                                    optionLabel = { paletteStyleLabel(it) },
+                                    anchorOffset = anchorOffset
+                                )
+                            }
+                        )
+                    )
                 }
             )
+            Spacer(modifier = Modifier.height(16.dp))
             Material3SettingsGroup(
                 title = stringResource(R.string.appearance),
                 highlightItemId = highlightItemId,
@@ -209,4 +234,17 @@ private fun filterLabel(filter: TrackingFilter): String = when (filter) {
     TrackingFilter.IN_TRANSIT -> stringResource(R.string.in_transit_label)
     TrackingFilter.DELIVERED -> stringResource(R.string.delivered_label)
     TrackingFilter.ALL -> stringResource(R.string.all_label)
+}
+
+@Composable
+private fun paletteStyleLabel(style: KaeruPaletteStyle): String = when (style) {
+    KaeruPaletteStyle.DYNAMIC -> stringResource(R.string.theme_palette_dynamic)
+    KaeruPaletteStyle.TONAL_SPOT -> stringResource(R.string.theme_palette_tonal_spot)
+    KaeruPaletteStyle.VIBRANT -> stringResource(R.string.theme_palette_vibrant)
+    KaeruPaletteStyle.EXPRESSIVE -> stringResource(R.string.theme_palette_expressive)
+    KaeruPaletteStyle.RAINBOW -> stringResource(R.string.theme_palette_rainbow)
+    KaeruPaletteStyle.FRUIT_SALAD -> stringResource(R.string.theme_palette_fruit_salad)
+    KaeruPaletteStyle.MONOCHROME -> stringResource(R.string.theme_palette_monochrome)
+    KaeruPaletteStyle.NEUTRAL -> stringResource(R.string.theme_palette_neutral)
+    KaeruPaletteStyle.CONTENT -> stringResource(R.string.theme_palette_content)
 }

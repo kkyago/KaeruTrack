@@ -2,7 +2,6 @@ package com.kaeru.app.tracking
 
 import android.app.Application
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,7 +11,9 @@ import androidx.lifecycle.viewModelScope
 import com.kaeru.app.tracking.database.TrackingDao
 import com.kaeru.app.tracking.database.TrackingEntity
 import com.kaeru.app.ui.screens.settings.KaeruThemeMode
+import com.kaeru.app.ui.theme.KaeruPaletteStyle
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,7 @@ import com.kaeru.app.data.BackupData
 import com.kaeru.app.data.utils.GithubRelease
 import kotlinx.coroutines.Job
 import java.io.BufferedReader
+import java.io.IOException
 import java.io.InputStreamReader
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -72,6 +74,9 @@ class TrackingViewModel(
     val updateRelease = _updateRelease.asStateFlow()
     fun setUpdateRelease(release: GithubRelease?) {
         _updateRelease.value = release
+        val now = System.currentTimeMillis()
+        _lastUpdateCheck.value = now
+        prefs.edit().putLong("last_update_check", now).apply()
     }
     private val userPrefs = UserPreferences(application)
     val userName: StateFlow<String> = userPrefs.userName
@@ -120,16 +125,12 @@ class TrackingViewModel(
         userPrefs.saveBio(bio)
     }
 
-    fun updateAvatar(uri: String) {
-        try {
-            val takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-            getApplication<Application>().contentResolver.takePersistableUriPermission(Uri.parse(uri), takeFlags)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-        userPrefs.saveAvatar(uri)
+    fun setGoogleAvatar(url: String?) {
+        userPrefs.saveAvatar(url)
     }
     private val prefs = application.getSharedPreferences("kaeru_prefs", Context.MODE_PRIVATE)
+    private val _lastUpdateCheck = MutableStateFlow(prefs.getLong("last_update_check", 0L))
+    val lastUpdateCheck: StateFlow<Long> = _lastUpdateCheck.asStateFlow()
     private val _themeMode = MutableStateFlow(
         KaeruThemeMode.valueOf(prefs.getString("theme_mode", KaeruThemeMode.SYSTEM.name) ?: KaeruThemeMode.SYSTEM.name)
     )
@@ -138,6 +139,12 @@ class TrackingViewModel(
     val currentThemeColor: StateFlow<Int> = _currentThemeColor.asStateFlow()
     private val _isAmoled = MutableStateFlow(prefs.getBoolean("is_amoled", false))
     val isAmoled: StateFlow<Boolean> = _isAmoled.asStateFlow()
+    private val _paletteStyle = MutableStateFlow(
+        KaeruPaletteStyle.valueOf(
+            prefs.getString("palette_style", KaeruPaletteStyle.TONAL_SPOT.name) ?: KaeruPaletteStyle.TONAL_SPOT.name
+        )
+    )
+    val paletteStyle: StateFlow<KaeruPaletteStyle> = _paletteStyle.asStateFlow()
     fun setThemeMode(mode: KaeruThemeMode) {
         _themeMode.value = mode
         prefs.edit().putString("theme_mode", mode.name).apply()
@@ -149,6 +156,10 @@ class TrackingViewModel(
     fun toggleAmoled(enabled: Boolean) {
         _isAmoled.value = enabled
         prefs.edit().putBoolean("is_amoled", enabled).apply()
+    }
+    fun setPaletteStyle(style: KaeruPaletteStyle) {
+        _paletteStyle.value = style
+        prefs.edit().putString("palette_style", style.name).apply()
     }
     private val _checkUpdatesOnStart = MutableStateFlow(prefs.getBoolean("check_updates_start", true))
     val checkUpdatesOnStart: StateFlow<Boolean> = _checkUpdatesOnStart.asStateFlow()
@@ -171,7 +182,12 @@ class TrackingViewModel(
     }
     var trackingResult by mutableStateOf<TrackingResponse?>(null)
     var isLoading by mutableStateOf(false)
-    var errorMessage by mutableStateOf<String?>(null)
+    var trackingError by mutableStateOf<TrackingError?>(null)
+        private set
+
+    fun clearTrackingError() {
+        trackingError = null
+    }
     var showSaveDialog by mutableStateOf(false)
     var packageDescription by mutableStateOf("")
     private val _isSwipeToDeleteEnabled = MutableStateFlow(prefs.getBoolean("swipe_to_delete", false))
@@ -179,6 +195,11 @@ class TrackingViewModel(
     var showCpfDialog by mutableStateOf(false)
     var pendingJtCode by mutableStateOf("")
     var currentCpf by mutableStateOf<String?>(null)
+
+    fun clearSessionCpf() {
+        currentCpf = null
+        trackingResult = null
+    }
     var showMagalogCpfDialog by mutableStateOf(false)
     private var pendingMagalogCode by mutableStateOf("")
     private var pendingMagalogCarrier by mutableStateOf("")
@@ -240,7 +261,7 @@ class TrackingViewModel(
 
     fun submitMagalogCpf(cpfDigits: String) {
         showMagalogCpfDialog = false
-        errorMessage = null
+        trackingError = null
         if (pendingMagalogCode.isNotBlank() && cpfDigits.isNotBlank()) {
             trackPackage(code = pendingMagalogCode, carrier = pendingMagalogCarrier, providedCpf = cpfDigits)
         }
@@ -249,14 +270,20 @@ class TrackingViewModel(
     private var searchJob: Job? = null
     fun trackPackage(code: String, carrier: String = "Auto", providedCpf: String? = null) {
         searchJob?.cancel()
-        errorMessage = null
+        trackingError = null
         trackingResult = null
+        showCpfDialog = false
+        showMagalogCpfDialog = false
+        pendingJtCode = ""
+        pendingMagalogCode = ""
+        pendingMagalogCarrier = ""
         val cleanCode = code.trim()
 
         val savedItem = historyList.value.find { it.code == cleanCode }
         val resolvedCarrier = if (carrier == "Auto") savedItem?.carrier ?: "Auto" else carrier
 
         if (resolvedCarrier == "Auto" && !repository.isCarrierSupported(cleanCode)) {
+            trackingError = TrackingError.UNSUPPORTED_CODE
             isLoading = false
             return
         }
@@ -328,25 +355,39 @@ class TrackingViewModel(
                 return@launch
             }
 
-            val response = repository.trackPackage(
-                cleanCode,
-                forceRefresh = true,
-                carrier = resolvedCarrier,
-                cpf = resolvedCpf
-            )
+            try {
+                val response = repository.trackPackage(
+                    cleanCode,
+                    forceRefresh = true,
+                    carrier = resolvedCarrier,
+                    cpf = resolvedCpf
+                )
 
-            if (response != null) {
-                response.carrier =
-                    resolvedCarrier
-                trackingResult = response
-                updateHistoryStatusIfExists(cleanCode, response)
-            } else {
-                if (cleanCode.length >= 10 && cleanCode.all { it.isDigit() } && providedCpf != null) {
-                    errorMessage = "Erro de CPF"
-                    showCpfDialog = true
+                if (response != null) {
+                    response.carrier =
+                        resolvedCarrier
+                    trackingResult = response
+                    updateHistoryStatusIfExists(cleanCode, response)
                 } else {
-                    errorMessage = "Pacote não encontrado ou erro na conexão."
+                    if (isNumericCode && providedCpf != null) {
+                        trackingError = TrackingError.INVALID_CPF
+                        if (isMagalogManual) {
+                            pendingMagalogCode = cleanCode
+                            pendingMagalogCarrier = resolvedCarrier
+                            showMagalogCpfDialog = true
+                        } else {
+                            pendingJtCode = cleanCode
+                            showCpfDialog = true
+                        }
+                    } else {
+                        trackingError = TrackingError.NOT_FOUND
+                    }
                 }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (e: Exception) {
+                e.printStackTrace()
+                trackingError = if (e is IOException) TrackingError.NETWORK else TrackingError.UNKNOWN
             }
             isLoading = false
         }
@@ -354,7 +395,7 @@ class TrackingViewModel(
 
     fun submitCpfAndTrack(cpfDigitado: String) {
         showCpfDialog = false
-        errorMessage = null
+        trackingError = null
         val codeToTrack = pendingJtCode
         if (codeToTrack.isNotEmpty() && cpfDigitado.isNotEmpty()) {
             trackPackage(code = codeToTrack, providedCpf = cpfDigitado)

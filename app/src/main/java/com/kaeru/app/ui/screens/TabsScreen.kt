@@ -33,7 +33,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -123,6 +122,9 @@ fun KaeruTabsScreen(
     var currentBackupFlow by remember { mutableStateOf(BackupFlow.NONE) }
     var cloudBackups by remember { mutableStateOf<List<BackupFile>>(emptyList()) }
     val scope = rememberCoroutineScope()
+    val backupFetchError = stringResource(R.string.backup_fetch_error)
+    val backupDeleteError = stringResource(R.string.backup_delete_error)
+    val noBackupFound = stringResource(R.string.no_backup_found)
 
     if (showEditDialog) {
         EditProfileDialog(
@@ -135,13 +137,6 @@ fun KaeruTabsScreen(
             }
         )
     }
-
-    val photoLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        uri?.let { viewModel.updateAvatar(it.toString()) }
-    }
-
     val context = LocalContext.current
     var isUserLoggedIn by remember { mutableStateOf(false) }
     val driveHelper = remember { GoogleDriveHelper(context) }
@@ -163,6 +158,7 @@ fun KaeruTabsScreen(
             val account = task.getResult(ApiException::class.java)
             android.widget.Toast.makeText(context, "Logado como: ${account.email}", android.widget.Toast.LENGTH_SHORT).show()
             isUserLoggedIn = true
+            viewModel.setGoogleAvatar(account.photoUrl?.toString())
             driveHelper.initializeDrive(account)
         } catch (e: ApiException) {
             android.widget.Toast.makeText(context, "Erro no login: ${e.statusCode}", android.widget.Toast.LENGTH_LONG).show()
@@ -177,6 +173,7 @@ fun KaeruTabsScreen(
             isUserLoggedIn = true
             driveHelper.initializeDrive(account)
         }
+        viewModel.setGoogleAvatar(account?.photoUrl?.toString())
     }
 
     val backupLogs by viewModel.backupLogs.collectAsState()
@@ -319,6 +316,7 @@ fun KaeruTabsScreen(
                 showProfileDialog = false
                 googleSignInClient.signOut().addOnCompleteListener {
                     isUserLoggedIn = false
+                    viewModel.setGoogleAvatar(null)
                     driveHelper.clearDrive()
                 }
             },
@@ -342,10 +340,6 @@ fun KaeruTabsScreen(
                 showProfileDialog = false
                 currentBackupFlow = BackupFlow.HISTORY
             },
-            onPhotoClick = {
-                showProfileDialog = false
-                photoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            },
             onEditProfileClick = {
                 showProfileDialog = false
                 showEditDialog = true
@@ -364,9 +358,18 @@ fun KaeruTabsScreen(
                         android.widget.Toast.makeText(context, "Iniciando backup...", android.widget.Toast.LENGTH_SHORT).show()
                         val jsonBackup = viewModel.exportDatabaseToJson()
                         val existingBackups = driveHelper.listBackups()
-
+                        if (existingBackups == null) {
+                            android.widget.Toast.makeText(context, backupFetchError, android.widget.Toast.LENGTH_SHORT).show()
+                            currentBackupFlow = BackupFlow.NONE
+                            return@launch
+                        }
                         if (existingBackups.size >= 5) {
-                            driveHelper.deleteFile(existingBackups.last().id)
+                            val deleted = driveHelper.deleteFile(existingBackups.last().id)
+                            if (!deleted) {
+                                android.widget.Toast.makeText(context, backupDeleteError, android.widget.Toast.LENGTH_SHORT).show()
+                                currentBackupFlow = BackupFlow.NONE
+                                return@launch
+                            }
                         }
 
                         val success = driveHelper.uploadBackup(jsonBackup)
@@ -388,6 +391,11 @@ fun KaeruTabsScreen(
                     scope.launch {
                         android.widget.Toast.makeText(context, "Buscando backups...", android.widget.Toast.LENGTH_SHORT).show()
                         val realBackups = driveHelper.listBackups()
+                        if (realBackups == null) {
+                            android.widget.Toast.makeText(context, backupFetchError, android.widget.Toast.LENGTH_SHORT).show()
+                            currentBackupFlow = BackupFlow.NONE
+                            return@launch
+                        }
                         val sdf = SimpleDateFormat("HH:mm:ss • dd/MM/yyyy", Locale.getDefault())
 
                         cloudBackups = realBackups.mapIndexed { index, file ->
@@ -439,6 +447,12 @@ fun KaeruTabsScreen(
                         android.widget.Toast.makeText(context, "Restaurando...", android.widget.Toast.LENGTH_SHORT).show()
 
                         val existing = driveHelper.listBackups()
+
+                        if (existing == null) {
+                            android.widget.Toast.makeText(context, backupFetchError, android.widget.Toast.LENGTH_SHORT).show()
+                            currentBackupFlow = BackupFlow.NONE
+                            return@launch
+                        }
                         val latest = existing.firstOrNull()
 
                         if (latest != null) {
@@ -456,7 +470,7 @@ fun KaeruTabsScreen(
                                 android.widget.Toast.makeText(context, "Erro ao baixar arquivo.", android.widget.Toast.LENGTH_SHORT).show()
                             }
                         } else {
-                            android.widget.Toast.makeText(context, "Nenhum backup encontrado.", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, noBackupFound, android.widget.Toast.LENGTH_SHORT).show()
                         }
                         currentBackupFlow = BackupFlow.NONE
                     }
@@ -466,6 +480,11 @@ fun KaeruTabsScreen(
                         android.widget.Toast.makeText(context, "Buscando backups...", android.widget.Toast.LENGTH_SHORT).show()
 
                         val realBackups = driveHelper.listBackups()
+                        if (realBackups == null) {
+                            android.widget.Toast.makeText(context, backupFetchError, android.widget.Toast.LENGTH_SHORT).show()
+                            currentBackupFlow = BackupFlow.NONE
+                            return@launch
+                        }
                         val sdf = SimpleDateFormat("HH:mm:ss • dd/MM/yyyy", Locale.getDefault())
 
                         cloudBackups = realBackups.mapIndexed { index, file ->

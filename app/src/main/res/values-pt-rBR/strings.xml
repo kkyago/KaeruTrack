@@ -71,6 +71,7 @@
     <string name="hide_notes">Ocultar notas</string>
     <string name="show_notes">Ver notas da atualização</string>
     <string name="checking_for_updates">Buscando por atualizações...</string>
+    <string name="update_rate_limited">Limite de verificações do GitHub atingido. Tente novamente em alguns minutos.</string>
     <string name="update_check_failed">Não foi possível verificar atualizações</string>
     <string name="update_downloading">Baixando atualização… %1$d%%</string>
     <string name="update_installing">Instalando atualização…</string>
@@ -78,7 +79,7 @@
     <string name="update_download_failed">Não foi possível baixar a atualização</string>
     <string name="update_install_failed">Não foi possível iniciar o instalador</string>
     <string name="update_installer_failed">Não foi possível instalar a atualização</string>
-    <string name="update_pending">Atualização disponível</string>
+    <string name="update_pending">Atualização pendente</string>
     <string name="settings_release_overview">Notas da versão e opções de instalação</string>
     <string name="general">Geral</string>
     <string name="updates_title">Atualização do app</string>
@@ -86,7 +87,8 @@
     <string name="update_error_title">Algo deu errado</string>
     <string name="updates_version">Versão</string>
     <string name="updates_size">Tamanho</string>
-    <string name="updates_date">Data de lançamento</string>
+    <string name="updates_date">Data</string>
+    <string name="updates_last_check">Última procura de atualizações bem-sucedida</string>
     <string name="updates_installing_description">O instalador pode pedir sua confirmação</string>
     <string name="download_update">Baixar atualização</string>
     <string name="install_update">Instalar atualização</string>
@@ -99,8 +101,25 @@
     <string name="settings_theme">Cores e Tema</string>
     <string name="theme_mode">Modo do tema</string>
     <string name="color_palette">Paleta de cores</string>
+    <string name="theme_palette_style">Estilo da paleta</string>
+    <string name="theme_palette_style_summary">Altere a forma como o aplicativo combina as cores geradas para o tema</string>
+    <string name="theme_palette_dynamic">Dinâmica</string>
+    <string name="theme_palette_tonal_spot">Tonal spot</string>
+    <string name="theme_palette_vibrant">Vibrante</string>
+    <string name="theme_palette_expressive">Expressiva</string>
+    <string name="theme_palette_rainbow">Arco-íris</string>
+    <string name="theme_palette_fruit_salad">Salada de fruta</string>
+    <string name="theme_palette_monochrome">Monocromática</string>
+    <string name="theme_palette_neutral">Neutra</string>
+    <string name="theme_palette_content">Conteúdo</string>
     <string name="unsupported_code_title">Código não reconhecido</string>
     <string name="unsupported_code_desc">Não conseguimos identificar a transportadora para o código: %1$s\n\nVerifique se o código está correto ou se a transportadora já é suportada pelo app.</string>
+    <string name="error_network_title">Sem conexão</string>
+    <string name="error_network_desc">Não conseguimos falar com a transportadora. Verifique sua internet e tente novamente.</string>
+    <string name="error_not_found_title">Encomenda não encontrada</string>
+    <string name="error_not_found_desc">Não encontramos eventos de rastreio para o código: %1$s\n\nVerifique se o código está correto e tente novamente.</string>
+    <string name="error_unknown_desc">Algo deu errado ao rastrear esta encomenda. Tente novamente.</string>
+    <string name="retry">Tentar novamente</string>
     <string name="settings_current_version">Versão atual</string>
     <string name="home_history">Salvas</string>
     <string name="home_search">Pesquisa</string>
@@ -132,7 +151,7 @@
     <string name="empty_screen_title">Parece meio vazio aqui...</string>
     <string name="empty_screen_description">Ainda sem encomendas</string>
     <string name="add_package">Adicionar encomenda</string>
-    <string name="track_first_package">Rastrear primeira encomenda</string>
+    <string name="sign_in_with_google">Entrar com conta Google</string>
     <string name="cpf_only_numbers">CPF (apenas números)</string>
     <string name="cpf_incorrect_title">CPF Incorreto</string>
     <string name="cpf_necessary_title">CPF Necessário</string>
@@ -215,4 +234,12 @@
     <string name="backup_action_description">Salve suas encomendas e perfil em um arquivo</string>
     <string name="restore_action_description">Restaure suas encomendas e perfil de um arquivo</string>
     <string name="check_for_updates_description">Procure no GitHub uma versão mais recente</string>
+    <string name="app_name">KaeruTrack</string>
+    <string name="code_example">AD123456789BR</string>
+    <string name="carrier_total_express">Total Express</string>
+    <string name="carrier_magalog">MagaLog</string>
+    <string name="ko_fi">Ko-fi</string>
+    <string name="license_label">Licença Pública Geral GNU v3.0</string>
+    <string name="backup_delete_error">Não foi possível remover o backup antigo. Tente novamente.</string>
+    <string name="backup_fetch_error">Não foi possível buscar backups. Verifique sua conexão.</string>
 </resources>

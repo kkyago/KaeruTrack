@@ -57,6 +57,7 @@ fun <T> BoxScope.ExpressiveSelectionMenu(
     onOptionSelected: (T) -> Unit,
     optionLabel: @Composable (T) -> String,
     anchorOffset: IntOffset = IntOffset.Zero,
+    optionIcon: (@Composable (T) -> Unit)? = null,
 ) {
     // Mesmo tom do container padrão dos itens (StandardMenuTokens.ContainerColor):
     // assim os itens não selecionados ficam chapados no menu e só a opção
@@ -93,11 +94,13 @@ fun <T> BoxScope.ExpressiveSelectionMenu(
                         onOptionSelected(option)
                         onDismissRequest()
                     }
+                    val leadingIcon: (@Composable () -> Unit)? = optionIcon?.let { { it(option) } }
                     if (selectedOption == null) {
                         DropdownMenuItem(
                             onClick = onClick,
                             text = { Text(optionLabel(option)) },
                             shape = MenuItemShape,
+                            leadingIcon = leadingIcon,
                         )
                     } else {
                         SelectableDropdownMenuItem(
@@ -108,6 +111,7 @@ fun <T> BoxScope.ExpressiveSelectionMenu(
                                 shape = MenuItemShape,
                                 selectedShape = MenuContainerShape,
                             ),
+                            leadingIcon = leadingIcon,
                             selectedLeadingIcon = {
                                 Icon(
                                     imageVector = Icons.Default.Check,
