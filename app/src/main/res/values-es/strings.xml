@@ -149,26 +149,32 @@
     <plurals name="days_ago">
         <item quantity="one">hace %1$d día</item>
         <item quantity="other">hace %1$d días</item>
+        <item quantity="many">hace %1$d días</item>
     </plurals>
     <plurals name="months_ago">
         <item quantity="one">hace %1$d mes</item>
         <item quantity="other">hace %1$d meses</item>
+        <item quantity="many">hace %1$d meses</item>
     </plurals>
     <plurals name="years_ago">
         <item quantity="one">hace %1$d año</item>
         <item quantity="other">hace %1$d años</item>
+        <item quantity="many">hace %1$d años</item>
     </plurals>
     <plurals name="days_count">
         <item quantity="one">%1$d día</item>
         <item quantity="other">%1$d días</item>
+        <item quantity="many">%1$d días</item>
     </plurals>
     <plurals name="months_count">
         <item quantity="one">%1$d mes</item>
         <item quantity="other">%1$d meses</item>
+        <item quantity="many">%1$d meses</item>
     </plurals>
     <plurals name="years_count">
         <item quantity="one">%1$d año</item>
         <item quantity="other">%1$d años</item>
+        <item quantity="many">%1$d años</item>
     </plurals>
     <string name="today">Hoy</string>
     <string name="empty_screen_title">Parece un poco vacío aquí...</string>
@@ -266,4 +272,63 @@
     <string name="licensed_under_gpl">Licenciado bajo GPL-3.0</string>
     <string name="backup_delete_error">No se pudo eliminar la copia anterior. Inténtalo de nuevo.</string>
     <string name="backup_fetch_error">No se pudieron cargar las copias. Revisa tu conexión.</string>
+    <string name="login_success">Sesión iniciada como %1$s</string>
+    <string name="login_error">Error de inicio de sesión: %1$d</string>
+    <string name="connect_google_backup">Conecta una cuenta de Google para guardar en la nube.</string>
+    <string name="connect_google_restore">Conecta una cuenta de Google para restaurar desde la nube.</string>
+    <string name="starting_backup">Iniciando copia de seguridad...</string>
+    <string name="backup_success">¡Copia de seguridad guardada!</string>
+    <string name="backup_save_error">Error al guardar la copia de seguridad.</string>
+    <string name="searching_backups">Buscando copias de seguridad...</string>
+    <string name="unknown_date">Fecha desconocida</string>
+    <string name="overwriting_backup">Sobrescribiendo...</string>
+    <string name="backup_overwrite_success">¡Copia de seguridad sobrescrita!</string>
+    <string name="backup_overwrite_error">Error al sobrescribir.</string>
+    <string name="restoring_backup">Restaurando...</string>
+    <string name="packages_restored">¡Paquetes restaurados!</string>
+    <string name="restore_error">Error al restaurar</string>
+    <string name="download_error">Error al descargar el archivo.</string>
+    <string name="downloading_data">Descargando datos...</string>
+    <string name="backup_create_new">Crear nueva</string>
+    <string name="backup_overwrite_action">Sobrescribir</string>
+    <string name="backup_latest">Más reciente</string>
+    <string name="backup_choose_action">Elegir</string>
+    <string name="backup_most_recent">Más reciente</string>
+    <string name="no_records_found">No se encontraron registros.</string>
+    <string name="close">Cerrar</string>
+    <string name="notification_permission_title">¿Activar notificaciones?</string>
+    <string name="notification_permission_message">Recibe avisos cuando cambie el estado de un paquete. Puedes activarlas después en Configuración.</string>
+    <string name="notification_permission_enable">Activar</string>
+    <string name="notification_permission_not_now">Ahora no</string>
+    <string name="settings_notifications_title">Notificaciones</string>
+    <string name="settings_notifications_description">Actualizaciones de estado y alertas de entrega</string>
+    <string name="settings_notifications_enabled">Activadas</string>
+    <string name="settings_notifications_blocked">Bloqueadas</string>
+    <string name="palette_dynamic">Dinámico</string>
+    <string name="palette_crimson">Carmesí</string>
+    <string name="palette_rose">Rosa</string>
+    <string name="palette_purple">Púrpura</string>
+    <string name="palette_deep_purple">Púrpura profundo</string>
+    <string name="palette_indigo">Índigo</string>
+    <string name="palette_blue">Azul</string>
+    <string name="palette_light_blue">Azul claro</string>
+    <string name="palette_cyan">Cian</string>
+    <string name="palette_teal">Verde azulado</string>
+    <string name="palette_green">Verde</string>
+    <string name="palette_light_green">Verde claro</string>
+    <string name="palette_lime">Lima</string>
+    <string name="palette_yellow">Amarillo</string>
+    <string name="palette_amber">Ámbar</string>
+    <string name="palette_orange">Naranja</string>
+    <string name="palette_deep_orange">Naranja profundo</string>
+    <string name="palette_brown">Marrón</string>
+    <string name="palette_grey">Gris</string>
+    <string name="palette_blue_grey">Gris azulado</string>
+    <string name="notification_permissions_card_title">Permisos de notificación</string>
+    <string name="notification_permissions_card_description">Permite que KaeruTrack muestre actualizaciones y alertas de entrega</string>
+    <string name="battery_optimization_card_title">Optimización de batería</string>
+    <string name="battery_optimization_card_description">Permite actualizaciones en segundo plano sin restricciones del sistema</string>
+    <string name="battery_optimization_enabled">Sin restricciones</string>
+    <string name="battery_optimization_disabled">Optimizada</string>
+    <string name="battery_optimization_warning">La optimización de batería está activada. Las notificaciones pueden retrasarse o no llegar. Desactívala para recibir las alertas de entrega a tiempo.</string>
 </resources>

@@ -149,26 +149,32 @@
     <plurals name="days_ago">
         <item quantity="one">há %1$d dia</item>
         <item quantity="other">há %1$d dias</item>
+        <item quantity="many">há %1$d dias</item>
     </plurals>
     <plurals name="months_ago">
         <item quantity="one">há %1$d mês</item>
         <item quantity="other">há %1$d meses</item>
+        <item quantity="many">há %1$d meses</item>
     </plurals>
     <plurals name="years_ago">
         <item quantity="one">há %1$d ano</item>
         <item quantity="other">há %1$d anos</item>
+        <item quantity="many">há %1$d anos</item>
     </plurals>
     <plurals name="days_count">
         <item quantity="one">%1$d dia</item>
         <item quantity="other">%1$d dias</item>
+        <item quantity="many">%1$d dias</item>
     </plurals>
     <plurals name="months_count">
         <item quantity="one">%1$d mês</item>
         <item quantity="other">%1$d meses</item>
+        <item quantity="many">%1$d meses</item>
     </plurals>
     <plurals name="years_count">
         <item quantity="one">%1$d ano</item>
         <item quantity="other">%1$d anos</item>
+        <item quantity="many">%1$d anos</item>
     </plurals>
     <string name="today">Hoje</string>
     <string name="empty_screen_title">Parece meio vazio aqui...</string>
@@ -266,4 +272,63 @@
     <string name="licensed_under_gpl">Licenciado sob GPL-3.0</string>
     <string name="backup_delete_error">Não foi possível remover o backup antigo. Tente novamente.</string>
     <string name="backup_fetch_error">Não foi possível buscar backups. Verifique sua conexão.</string>
+    <string name="login_success">Logado como %1$s</string>
+    <string name="login_error">Erro no login: %1$d</string>
+    <string name="connect_google_backup">Conecte uma conta Google para salvar na nuvem.</string>
+    <string name="connect_google_restore">Conecte uma conta Google para restaurar da nuvem.</string>
+    <string name="starting_backup">Iniciando backup...</string>
+    <string name="backup_success">Backup salvo com sucesso!</string>
+    <string name="backup_save_error">Erro ao salvar backup.</string>
+    <string name="searching_backups">Buscando backups...</string>
+    <string name="unknown_date">Data desconhecida</string>
+    <string name="overwriting_backup">Sobrescrevendo...</string>
+    <string name="backup_overwrite_success">Backup sobrescrito com sucesso!</string>
+    <string name="backup_overwrite_error">Erro ao sobrescrever.</string>
+    <string name="restoring_backup">Restaurando...</string>
+    <string name="packages_restored">Pacotes restaurados!</string>
+    <string name="restore_error">Erro ao restaurar</string>
+    <string name="download_error">Erro ao baixar arquivo.</string>
+    <string name="downloading_data">Baixando dados...</string>
+    <string name="backup_create_new">Criar Novo</string>
+    <string name="backup_overwrite_action">Sobrescrever</string>
+    <string name="backup_latest">Mais Recente</string>
+    <string name="backup_choose_action">Escolher</string>
+    <string name="backup_most_recent">Mais recente</string>
+    <string name="no_records_found">Nenhum registro encontrado.</string>
+    <string name="close">Fechar</string>
+    <string name="notification_permission_title">Ativar notificações?</string>
+    <string name="notification_permission_message">Receba avisos quando o status de uma encomenda mudar. Você pode ativar depois nas Configurações.</string>
+    <string name="notification_permission_enable">Ativar</string>
+    <string name="notification_permission_not_now">Agora não</string>
+    <string name="settings_notifications_title">Notificações</string>
+    <string name="settings_notifications_description">Atualizações de status e alertas de entrega</string>
+    <string name="settings_notifications_enabled">Ativadas</string>
+    <string name="settings_notifications_blocked">Bloqueadas</string>
+    <string name="palette_dynamic">Dinâmico</string>
+    <string name="palette_crimson">Carmesim</string>
+    <string name="palette_rose">Rosa</string>
+    <string name="palette_purple">Roxo</string>
+    <string name="palette_deep_purple">Roxo profundo</string>
+    <string name="palette_indigo">Índigo</string>
+    <string name="palette_blue">Azul</string>
+    <string name="palette_light_blue">Azul claro</string>
+    <string name="palette_cyan">Ciano</string>
+    <string name="palette_teal">Verde-azulado</string>
+    <string name="palette_green">Verde</string>
+    <string name="palette_light_green">Verde claro</string>
+    <string name="palette_lime">Lima</string>
+    <string name="palette_yellow">Amarelo</string>
+    <string name="palette_amber">Âmbar</string>
+    <string name="palette_orange">Laranja</string>
+    <string name="palette_deep_orange">Laranja profundo</string>
+    <string name="palette_brown">Marrom</string>
+    <string name="palette_grey">Cinza</string>
+    <string name="palette_blue_grey">Cinza-azulado</string>
+    <string name="notification_permissions_card_title">Permissões de notificação</string>
+    <string name="notification_permissions_card_description">Permita que o KaeruTrack mostre atualizações e alertas de entrega</string>
+    <string name="battery_optimization_card_title">Otimização de bateria</string>
+    <string name="battery_optimization_card_description">Permita atualizações em segundo plano sem restrições do sistema</string>
+    <string name="battery_optimization_enabled">Sem restrições</string>
+    <string name="battery_optimization_disabled">Otimizada</string>
+    <string name="battery_optimization_warning">A otimização de bateria está ativada. As notificações podem atrasar ou nem chegar. Desative-a para receber os alertas de entrega na hora.</string>
 </resources>
