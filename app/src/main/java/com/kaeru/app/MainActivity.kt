@@ -87,6 +87,11 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.RequestPermission()
     ) { _: Boolean -> }
 
+    private fun hasNotificationPermission(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+    }
     private fun askNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
@@ -99,7 +104,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        askNotificationPermission()
         enableEdgeToEdge()
         installSplashScreen()
 
@@ -140,6 +144,17 @@ class MainActivity : ComponentActivity() {
             val sharedPreferences = remember { context.getSharedPreferences("kaeru_prefs", Context.MODE_PRIVATE) }
             var showChangelog by rememberSaveable { mutableStateOf(false) }
             var showBatteryDialog by rememberSaveable { mutableStateOf(false) }
+            var showNotificationPermissionDialog by rememberSaveable { mutableStateOf(false) }
+            val historyList by trackingViewModel.historyList.collectAsState()
+            LaunchedEffect(historyList.isNotEmpty()) {
+                if (historyList.isNotEmpty() &&
+                    !hasNotificationPermission() &&
+                    !sharedPreferences.getBoolean("notification_permission_prompted", false)
+                ) {
+                    sharedPreferences.edit().putBoolean("notification_permission_prompted", true).apply()
+                    showNotificationPermissionDialog = true
+                }
+            }
 
             // Re-runs when the preference changes, so turning automatic checks back on
             // refreshes the badge and release card without an app restart.
@@ -189,6 +204,26 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }
+                    if (showNotificationPermissionDialog) {
+                        AlertDialog(
+                            onDismissRequest = { showNotificationPermissionDialog = false },
+                            title = { Text(stringResource(R.string.notification_permission_title)) },
+                            text = { Text(stringResource(R.string.notification_permission_message)) },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    showNotificationPermissionDialog = false
+                                    askNotificationPermission()
+                                }) {
+                                    Text(stringResource(R.string.notification_permission_enable))
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { showNotificationPermissionDialog = false }) {
+                                    Text(stringResource(R.string.notification_permission_not_now))
+                                }
+                            }
+                        )
+                    }
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
@@ -216,6 +251,7 @@ object Routes {
     const val APPEARANCE = "appearance_screen"
     const val THEME = "theme_screen"
     const val BACKUP = "backup_screen"
+    const val NOTIFICATIONS = "notifications_screen"
     const val UPDATE = "update_screen"
     const val UPDATE_DETAILS = "update_details_screen"
     const val ABOUT = "about_screen"
@@ -294,6 +330,10 @@ fun KaeruNavGraph(
                     settingsHighlightId = null
                     navController.navigate(Routes.UPDATE)
                 },
+                onNotificationsClick = {
+                    settingsHighlightId = null
+                    navController.navigate(Routes.NOTIFICATIONS)
+                },
                 onAboutClick = {
                     settingsHighlightId = null
                     navController.navigate(Routes.ABOUT)
@@ -308,6 +348,15 @@ fun KaeruNavGraph(
                         SettingsPage.HOME -> Routes.SETTINGS
                     }
                     navController.navigate(route)
+                }
+            )
+        }
+
+        composable(route = Routes.NOTIFICATIONS) {
+            NotificationsScreen(
+                onBack = {
+                    settingsHighlightId = null
+                    navController.popBackStack()
                 }
             )
         }
