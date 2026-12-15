@@ -264,6 +264,7 @@
     <string name="carrier_magalog">MagaLog</string>
     <string name="ko_fi">Ko-fi</string>
     <string name="license_label">Licencia Pública General GNU v3.0</string>
+    <string name="licensed_under_gpl">Licenciado bajo GPL-3.0</string>
     <string name="backup_delete_error">No se pudo eliminar la copia anterior. Inténtalo de nuevo.</string>
     <string name="backup_fetch_error">No se pudieron cargar las copias. Revisa tu conexión.</string>
 </resources>
