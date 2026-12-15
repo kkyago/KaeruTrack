@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kaeru.app.tracking.database.TrackingEntity
 import com.kaeru.app.tracking.TrackingViewModel
-import java.util.concurrent.TimeUnit
 import com.kaeru.app.R
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
@@ -39,6 +38,7 @@ import com.kaeru.app.ui.components.AddPackageSheet
 import com.kaeru.app.ui.components.LocalFloatingBottomBarInset
 import com.kaeru.app.ui.components.LocalFloatingTopBarInset
 import com.kaeru.app.ui.components.TransitCalendarDialog
+import com.kaeru.app.ui.components.relativeAgeText
 import kotlin.math.abs
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -372,10 +372,6 @@ fun HistoryCardNew(
     val textColor = MaterialTheme.colorScheme.onSurface
     val subTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     val isDelivered = item.lastStatus.isDeliveredStatus()
-    val daysCount = remember(item.savedAt) {
-        val diff = System.currentTimeMillis() - item.savedAt
-        TimeUnit.MILLISECONDS.toDays(diff).coerceAtLeast(0)
-    }
     val calculatedDays = remember(item.code, item.lastDate, item.firstDate, item.savedAt, isDelivered) {
         DateUtils.calculateDays(item.lastDate, item.firstDate, item.savedAt, isDelivered)
     }
@@ -526,7 +522,7 @@ fun HistoryCardNew(
                         }
                     }
                     Text(
-                        text = stringResource(R.string.days_ago, calculatedDays),
+                        text = relativeAgeText(calculatedDays),
                         color = subTextColor,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,

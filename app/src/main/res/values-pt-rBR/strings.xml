@@ -147,7 +147,31 @@
     <string name="delete_package_title">Apagar encomenda?</string>
     <string name="delete_package_confirmation">Esta encomenda será removida das suas encomendas salvas. Não dá para desfazer.</string>
     <string name="undo_action">Desfazer</string>
-    <string name="days_ago">há %1$s dias</string>
+    <plurals name="days_ago">
+        <item quantity="one">há %1$d dia</item>
+        <item quantity="other">há %1$d dias</item>
+    </plurals>
+    <plurals name="months_ago">
+        <item quantity="one">há %1$d mês</item>
+        <item quantity="other">há %1$d meses</item>
+    </plurals>
+    <plurals name="years_ago">
+        <item quantity="one">há %1$d ano</item>
+        <item quantity="other">há %1$d anos</item>
+    </plurals>
+    <plurals name="days_count">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <plurals name="months_count">
+        <item quantity="one">%1$d mês</item>
+        <item quantity="other">%1$d meses</item>
+    </plurals>
+    <plurals name="years_count">
+        <item quantity="one">%1$d ano</item>
+        <item quantity="other">%1$d anos</item>
+    </plurals>
+    <string name="today">Hoje</string>
     <string name="empty_screen_title">Parece meio vazio aqui...</string>
     <string name="empty_screen_description">Ainda sem encomendas</string>
     <string name="add_package">Adicionar encomenda</string>
