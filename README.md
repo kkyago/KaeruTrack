@@ -13,12 +13,6 @@
 
 <br>
 
-<div style="display: flex; gap: 0.5rem; align-items: center;">
-  <a href="https://www.coderabbit.ai/"><img src="assets/coderabbit-powered.svg" alt="Reviews powered by CodeRabbit" height="32" /></a>
-</div>
-
-<br>
-
 > [!WARNING]
 >
 > <details>
@@ -28,8 +22,6 @@
 
 <br>
 
-<div align="center">
-
 <h1>Capturas de tela</h1>
 <img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_1.jpg" width="30%" />
 <img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_2.jpg" width="30%" />
@@ -37,9 +29,10 @@
 <img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_4.jpg" width="30%" />
 <img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_5.jpg" width="30%" />
 
+
+<div align="center">
 <h1>Features</h1>
 </div>
-
 
 - Rastreia encomendas de várias [transportadoras](#transportadoras) diferentes
 - Material 3 Expressive Design
@@ -53,9 +46,13 @@
 <div align="center">
 <h1>Download abaixo</h1>
 
+<table>
+<tr>
 <td align="center">
 <a href="https://github.com/kkyago/KaeruTrack/releases/latest/download/KaeruTrack.apk"><img src="https://github.com/machiav3lli/oandbackupx/blob/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="82"></a><br/>
 </td>
+</tr>
+</table>
 
 <h1><a id="support-the-project"></a>Apoie o projeto</h1>
 
