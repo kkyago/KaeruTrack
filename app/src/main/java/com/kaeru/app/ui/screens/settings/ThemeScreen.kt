@@ -1,6 +1,7 @@
 package com.kaeru.app.ui.screens.settings
 
 import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -29,6 +30,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.kaeru.app.R
 import com.kaeru.app.tracking.TrackingViewModel
@@ -41,29 +44,29 @@ enum class KaeruThemeMode {
     LIGHT, DARK, SYSTEM
 }
 
-data class ThemePalette(val name: String, val seedColor: Color)
+data class ThemePalette(@StringRes val nameRes: Int, val seedColor: Color)
 
 val PaletteColors = listOf(
-    ThemePalette("Dinâmico", Color.Transparent),
-    ThemePalette("Crimson", Color(0xFFEC5464)),
-    ThemePalette("Rose", Color(0xFFD81B60)),
-    ThemePalette("Purple", Color(0xFF8E24AA)),
-    ThemePalette("Deep Purple", Color(0xFF5E35B1)),
-    ThemePalette("Indigo", Color(0xFF3949AB)),
-    ThemePalette("Blue", Color(0xFF1E88E5)),
-    ThemePalette("Light Blue", Color(0xFF039BE5)),
-    ThemePalette("Cyan", Color(0xFF00ACC1)),
-    ThemePalette("Teal", Color(0xFF00897B)),
-    ThemePalette("Green", Color(0xFF43A047)),
-    ThemePalette("Light Green", Color(0xFF7CB342)),
-    ThemePalette("Lime", Color(0xFFC0CA33)),
-    ThemePalette("Yellow", Color(0xFFFDD835)),
-    ThemePalette("Amber", Color(0xFFFFB300)),
-    ThemePalette("Orange", Color(0xFFFB8C00)),
-    ThemePalette("Deep Orange", Color(0xFFF4511E)),
-    ThemePalette("Brown", Color(0xFF6D4C41)),
-    ThemePalette("Grey", Color(0xFF757575)),
-    ThemePalette("Blue Grey", Color(0xFF546E7A)),
+    ThemePalette(R.string.palette_dynamic, Color.Transparent),
+    ThemePalette(R.string.palette_crimson, Color(0xFFEC5464)),
+    ThemePalette(R.string.palette_rose, Color(0xFFD81B60)),
+    ThemePalette(R.string.palette_purple, Color(0xFF8E24AA)),
+    ThemePalette(R.string.palette_deep_purple, Color(0xFF5E35B1)),
+    ThemePalette(R.string.palette_indigo, Color(0xFF3949AB)),
+    ThemePalette(R.string.palette_blue, Color(0xFF1E88E5)),
+    ThemePalette(R.string.palette_light_blue, Color(0xFF039BE5)),
+    ThemePalette(R.string.palette_cyan, Color(0xFF00ACC1)),
+    ThemePalette(R.string.palette_teal, Color(0xFF00897B)),
+    ThemePalette(R.string.palette_green, Color(0xFF43A047)),
+    ThemePalette(R.string.palette_light_green, Color(0xFF7CB342)),
+    ThemePalette(R.string.palette_lime, Color(0xFFC0CA33)),
+    ThemePalette(R.string.palette_yellow, Color(0xFFFDD835)),
+    ThemePalette(R.string.palette_amber, Color(0xFFFFB300)),
+    ThemePalette(R.string.palette_orange, Color(0xFFFB8C00)),
+    ThemePalette(R.string.palette_deep_orange, Color(0xFFF4511E)),
+    ThemePalette(R.string.palette_brown, Color(0xFF6D4C41)),
+    ThemePalette(R.string.palette_grey, Color(0xFF757575)),
+    ThemePalette(R.string.palette_blue_grey, Color(0xFF546E7A)),
 )
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -444,7 +447,7 @@ fun PaletteItem(
         seedColor = seed,
         isDark = isSystemDark,
         specVersion = ColorSpec.SpecVersion.SPEC_2025,
-        style = paletteStyle.toMaterialKolor(seed)
+        style = paletteStyle.toMaterialKolor()
     )
 
     val cornerRadius by animateDpAsState(
@@ -466,6 +469,7 @@ fun PaletteItem(
     )
 
     val dynamicShape = RoundedCornerShape(cornerRadius)
+    val paletteName = stringResource(palette.nameRes)
 
     Box(
         modifier = Modifier
@@ -474,6 +478,7 @@ fun PaletteItem(
             .clip(dynamicShape)
             .background(if (palette.seedColor == Color.Transparent) MaterialTheme.colorScheme.surfaceVariant else palette.seedColor)
             .border(borderWidth, MaterialTheme.colorScheme.inversePrimary, dynamicShape)
+            .semantics { contentDescription = paletteName }
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {

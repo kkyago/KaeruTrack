@@ -8,6 +8,7 @@ import androidx.work.WorkerParameters
 import com.kaeru.app.BuildConfig
 import com.kaeru.app.tracking.database.AppDatabase
 import com.kaeru.app.tracking.utils.isDeliveredStatus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -56,7 +57,7 @@ class TrackingWorker(
         try {
             val encomendasSalvas = dao.getAllTracking().first()
             val encomendasPendentes = encomendasSalvas.filter {
-                it.lastStatus?.isDeliveredStatus() != true && it.notificationsEnabled
+                it.lastStatus?.isDeliveredStatus() != true
             }
 
             if (encomendasPendentes.isEmpty()) {
@@ -83,6 +84,8 @@ class TrackingWorker(
                 temFalhaPermanente -> Result.success()
                 else -> Result.success()
             }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (e: Exception) {
             e.printStackTrace()
             Result.retry()
@@ -97,7 +100,12 @@ class TrackingWorker(
     ): ItemResult {
         return try {
             val response = withTimeoutOrNull(REQUEST_TIMEOUT_MS) {
-                repository.trackPackage(encomenda.code, forceRefresh = true, cpf = encomenda.cpf)
+                repository.trackPackage(
+                    encomenda.code,
+                    forceRefresh = true,
+                    carrier = encomenda.carrier,
+                    cpf = encomenda.cpf
+                )
             } ?: return ItemResult.TransientFailure
 
             val eventoMaisRecente = response.events?.firstOrNull()
@@ -105,27 +113,32 @@ class TrackingWorker(
             val dataHoraNovo = "${eventoMaisRecente?.date ?: ""} ${eventoMaisRecente?.time ?: ""}".trim()
 
             if (statusNovo != null && (statusNovo != encomenda.lastStatus || dataHoraNovo != encomenda.lastDate)) {
-                val nomeExibicao = if (encomenda.description.isNotBlank() && encomenda.description != "Encomenda Sem Nome") {
-                    encomenda.description
-                } else {
-                    encomenda.code
-                }
-
-                val updatedItem = encomenda.copy(
+                val updatedItem = dao.updateStatusIfUnchangedAndGet(
+                    code = encomenda.code,
                     lastStatus = statusNovo,
                     lastDate = dataHoraNovo,
-                    savedAt = System.currentTimeMillis()
-                )
+                    updatedAt = System.currentTimeMillis(),
+                    expectedSavedAt = encomenda.savedAt,
+                    expectedUpdatedAt = encomenda.updatedAt
+                ) ?: return ItemResult.Success
 
-                dao.insertTracking(updatedItem)
+                val nomeExibicao = if (updatedItem.description.isNotBlank() && updatedItem.description != "Encomenda Sem Nome") {
+                    updatedItem.description
+                } else {
+                    updatedItem.code
+                }
 
-                try {
-                    notificationHelper.showNotification(nomeExibicao, encomenda.code, statusNovo)
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                if (updatedItem.notificationsEnabled) {
+                    try {
+                        notificationHelper.showNotification(nomeExibicao, updatedItem.code, statusNovo)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             }
             ItemResult.Success
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (e: HttpException) {
             e.printStackTrace()
             if (e.code() in 400..499) ItemResult.PermanentFailure else ItemResult.TransientFailure

@@ -271,7 +271,7 @@ private fun AccountMenuContent(
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = "Licenciado sob GPL-3.0",
+                text = stringResource(R.string.licensed_under_gpl),
                 style = MaterialTheme.typography.bodySmall,
                 color = colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

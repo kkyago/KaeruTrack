@@ -51,12 +51,12 @@ class CrashActivity : ComponentActivity() {
 
         val prefs = getSharedPreferences("kaeru_prefs", Context.MODE_PRIVATE)
         val themeModeStr = prefs.getString("theme_mode", KaeruThemeMode.SYSTEM.name) ?: KaeruThemeMode.SYSTEM.name
-        val themeMode = KaeruThemeMode.valueOf(themeModeStr)
+        val themeMode = runCatching { KaeruThemeMode.valueOf(themeModeStr) }.getOrDefault(KaeruThemeMode.SYSTEM)
         val themeColorInt = prefs.getInt("theme_color", 0xFF006C4C.toInt())
         val isAmoled = prefs.getBoolean("is_amoled", false)
-        val paletteStyle = KaeruPaletteStyle.valueOf(
-            prefs.getString("palette_style", KaeruPaletteStyle.TONAL_SPOT.name) ?: KaeruPaletteStyle.TONAL_SPOT.name
-        )
+        val paletteStyle = prefs.getString("palette_style", null)
+            ?.let { name -> runCatching { KaeruPaletteStyle.valueOf(name) }.getOrNull() }
+            ?: KaeruPaletteStyle.TONAL_SPOT
 
         setContent {
             var isCopiado by remember { mutableStateOf(false) }

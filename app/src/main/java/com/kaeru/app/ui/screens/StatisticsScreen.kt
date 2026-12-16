@@ -22,19 +22,21 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kaeru.app.tracking.TrackingViewModel
+import com.kaeru.app.ui.components.AnimatedFilterChip
 import com.kaeru.app.ui.components.KaeruActivityChart
 import com.kaeru.app.ui.components.LocalFloatingBottomBarInset
 import com.kaeru.app.ui.components.LocalFloatingTopBarInset
+import com.kaeru.app.ui.components.relativeDurationText
 import androidx.compose.ui.res.stringResource
 import com.kaeru.app.R
 import com.kaeru.app.tracking.utils.TrackingCarrier
 import com.kaeru.app.ui.components.Material3SettingsGroup
 import com.kaeru.app.ui.components.Material3SettingsItem
 
-enum class KaeruStatPeriod(val label: Int, val xAxisTitle: Int) {
-    WEEK(R.string.week_label, R.string.days_label),
-    MONTH(R.string.month_label, R.string.weeks_label),
-    YEAR(R.string.year_label, R.string.months_label)
+enum class KaeruStatPeriod(val label: Int, val xAxisTitle: Int, val icon: ImageVector) {
+    WEEK(R.string.week_label, R.string.days_label, Icons.Outlined.CalendarViewWeek),
+    MONTH(R.string.month_label, R.string.weeks_label, Icons.Outlined.CalendarViewMonth),
+    YEAR(R.string.year_label, R.string.months_label, Icons.Outlined.CalendarToday)
 }
 
 data class CarrierStat(val name: String, val avgDays: Int, val icon: ImageVector)
@@ -145,20 +147,11 @@ fun StatisticsScreen(viewModel: TrackingViewModel) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(KaeruStatPeriod.entries) { period ->
-                FilterChip(
+                AnimatedFilterChip(
                     selected = selectedPeriod == period,
                     onClick = { viewModel.setStatPeriod(period) },
-                    label = {
-                        Text(
-                            stringResource(id = period.label),
-                            fontWeight = if (selectedPeriod == period) FontWeight.Bold else FontWeight.Normal
-                        )
-                    },
-                    border = null,
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-                    shape = RoundedCornerShape(16.dp)
+                    label = stringResource(id = period.label),
+                    icon = period.icon
                 )
             }
         }
@@ -209,7 +202,7 @@ fun StatisticsScreen(viewModel: TrackingViewModel) {
                                     trailingContent = {
                                         Badge(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                                             Text(
-                                                text = "${stat.avgDays} dias",
+                                                text = relativeDurationText(stat.avgDays),
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                                 modifier = Modifier.padding(4.dp)
                                             )

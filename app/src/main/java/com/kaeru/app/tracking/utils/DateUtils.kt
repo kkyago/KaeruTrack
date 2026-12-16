@@ -68,19 +68,16 @@ object DateUtils {
         val outputFormat = DateTimeFormatter.ofPattern("dd 'de' MMM", Locale("pt", "BR"))
         return "${dateObj.format(outputFormat)}, $timeStr"
     }
-    fun calculateDays(lastDateStr: String?, firstDateStr: String?, savedAt: Long, isDelivered: Boolean): String {
+    fun calculateDays(lastDateStr: String?, firstDateStr: String?, savedAt: Long, isDelivered: Boolean): Int {
         return try {
-            if (isDelivered) {
-                val dataEntrega = parseToLocalDate(lastDateStr) ?: LocalDate.now()
-                val dias = kotlin.math.abs(ChronoUnit.DAYS.between(dataEntrega, LocalDate.now()))
-                dias.toString()
+            val date = if (isDelivered) {
+                parseToLocalDate(lastDateStr) ?: LocalDate.now()
             } else {
-                val dataInicial = parseToLocalDate(firstDateStr) ?: Instant.ofEpochMilli(savedAt).atZone(ZoneId.systemDefault()).toLocalDate()
-                val dias = kotlin.math.abs(ChronoUnit.DAYS.between(dataInicial, LocalDate.now()))
-                dias.toString()
+                parseToLocalDate(firstDateStr) ?: Instant.ofEpochMilli(savedAt).atZone(ZoneId.systemDefault()).toLocalDate()
             }
+            kotlin.math.abs(ChronoUnit.DAYS.between(date, LocalDate.now())).toInt()
         } catch (e: Exception) {
-            "--"
+            -1
         }
     }
 }

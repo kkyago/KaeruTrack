@@ -106,7 +106,6 @@
     <string name="color_palette">Color palette</string>
     <string name="theme_palette_style">Palette style</string>
     <string name="theme_palette_style_summary">Change how the app combines generated theme colors</string>
-    <string name="theme_palette_dynamic">Dynamic</string>
     <string name="theme_palette_tonal_spot">Tonal spot</string>
     <string name="theme_palette_vibrant">Vibrant</string>
     <string name="theme_palette_expressive">Expressive</string>
@@ -150,7 +149,31 @@
     <string name="delete_package_title">Delete package?</string>
     <string name="delete_package_confirmation">This package will be removed from your saved packages. You can\'t undo this action.</string>
     <string name="undo_action">Undo</string>
-    <string name="days_ago">For %1$s days</string>
+    <plurals name="days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <plurals name="months_ago">
+        <item quantity="one">%1$d month ago</item>
+        <item quantity="other">%1$d months ago</item>
+    </plurals>
+    <plurals name="years_ago">
+        <item quantity="one">%1$d year ago</item>
+        <item quantity="other">%1$d years ago</item>
+    </plurals>
+    <plurals name="days_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="months_count">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <plurals name="years_count">
+        <item quantity="one">%1$d year</item>
+        <item quantity="other">%1$d years</item>
+    </plurals>
+    <string name="today">Today</string>
     <string name="empty_screen_title">It seems kinda empty here...</string>
     <string name="empty_screen_description">No packages yet</string>
     <string name="add_package">Add package</string>
@@ -205,6 +228,7 @@
     <string name="license">License</string>
     <string name="source_code_label">View the repository on GitHub</string>
     <string name="license_label">GNU General Public License v3.0</string>
+    <string name="licensed_under_gpl">Licensed under GPL-3.0</string>
     <string name="source_code_info">Source code info</string>
     <string name="sort_by_date_added">Date added</string>
     <string name="sort_by_alphabetic">Name</string>
@@ -241,4 +265,63 @@
     <string name="check_for_updates_description">Search GitHub for a newer release</string>
     <string name="backup_delete_error">Could not remove the old backup. Try again.</string>
     <string name="backup_fetch_error">Could not load backups. Check your connection.</string>
+    <string name="login_success">Logged in as %1$s</string>
+    <string name="login_error">Login error: %1$d</string>
+    <string name="connect_google_backup">Connect a Google account to save to the cloud.</string>
+    <string name="connect_google_restore">Connect a Google account to restore from the cloud.</string>
+    <string name="starting_backup">Starting backup...</string>
+    <string name="backup_success">Backup saved successfully!</string>
+    <string name="backup_save_error">Error saving backup.</string>
+    <string name="searching_backups">Searching backups...</string>
+    <string name="unknown_date">Unknown date</string>
+    <string name="overwriting_backup">Overwriting...</string>
+    <string name="backup_overwrite_success">Backup overwritten successfully!</string>
+    <string name="backup_overwrite_error">Error overwriting.</string>
+    <string name="restoring_backup">Restoring...</string>
+    <string name="packages_restored">Packages restored!</string>
+    <string name="restore_error">Error restoring</string>
+    <string name="download_error">Error downloading file.</string>
+    <string name="downloading_data">Downloading data...</string>
+    <string name="backup_create_new">Create New</string>
+    <string name="backup_overwrite_action">Overwrite</string>
+    <string name="backup_latest">Latest</string>
+    <string name="backup_choose_action">Choose</string>
+    <string name="backup_most_recent">Most recent</string>
+    <string name="no_records_found">No records found.</string>
+    <string name="close">Close</string>
+    <string name="notification_permission_title">Enable notifications?</string>
+    <string name="notification_permission_message">Get notified when a package status changes. You can enable this later in Settings.</string>
+    <string name="notification_permission_enable">Enable</string>
+    <string name="notification_permission_not_now">Not now</string>
+    <string name="settings_notifications_title">Notifications</string>
+    <string name="settings_notifications_description">Status updates and delivery alerts</string>
+    <string name="settings_notifications_enabled">Enabled</string>
+    <string name="settings_notifications_blocked">Blocked</string>
+    <string name="palette_dynamic">Dynamic</string>
+    <string name="palette_crimson">Crimson</string>
+    <string name="palette_rose">Rose</string>
+    <string name="palette_purple">Purple</string>
+    <string name="palette_deep_purple">Deep Purple</string>
+    <string name="palette_indigo">Indigo</string>
+    <string name="palette_blue">Blue</string>
+    <string name="palette_light_blue">Light Blue</string>
+    <string name="palette_cyan">Cyan</string>
+    <string name="palette_teal">Teal</string>
+    <string name="palette_green">Green</string>
+    <string name="palette_light_green">Light Green</string>
+    <string name="palette_lime">Lime</string>
+    <string name="palette_yellow">Yellow</string>
+    <string name="palette_amber">Amber</string>
+    <string name="palette_orange">Orange</string>
+    <string name="palette_deep_orange">Deep Orange</string>
+    <string name="palette_brown">Brown</string>
+    <string name="palette_grey">Grey</string>
+    <string name="palette_blue_grey">Blue Grey</string>
+    <string name="notification_permissions_card_title">Notification permissions</string>
+    <string name="notification_permissions_card_description">Allow KaeruTrack to show status updates and delivery alerts</string>
+    <string name="battery_optimization_card_title">Battery optimization</string>
+    <string name="battery_optimization_card_description">Allow background tracking updates without system restrictions</string>
+    <string name="battery_optimization_enabled">Unrestricted</string>
+    <string name="battery_optimization_disabled">Optimized</string>
+    <string name="battery_optimization_warning">Battery optimization is on. Notifications may be delayed or never arrive. Disable it to get delivery alerts on time.</string>
 </resources>

@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Newspaper
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -85,6 +86,7 @@ private data class SettingsEntry(
     val badge: Boolean = false,
     val menu: (@Composable BoxScope.(IntOffset) -> Unit)? = null,
     val menuExpanded: Boolean = false,
+    val showChevron: Boolean = true,
     val onClick: () -> Unit,
 )
 
@@ -101,6 +103,7 @@ fun SettingsScreen(
     onAppearanceClick: () -> Unit = {},
     onBackupClick: () -> Unit = {},
     onUpdaterClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
     onAboutClick: () -> Unit = {},
     onSearchResultSelected: (SettingsPage, String?) -> Unit = { _, _ -> },
     updateRelease: GithubRelease?
@@ -175,6 +178,16 @@ fun SettingsScreen(
             SettingsSection(
                 title = stringResource(R.string.settings_system),
                 entries = buildList {
+                    add(
+                        SettingsEntry(
+                            id = "notifications",
+                            title = stringResource(R.string.settings_notifications_title),
+                            description = stringResource(R.string.settings_notifications_description),
+                            icon = rememberVectorPainter(Icons.Outlined.Notifications),
+                            showChevron = false,
+                            onClick = onNotificationsClick,
+                        ),
+                    )
                     add(
                         SettingsEntry(
                             id = "updater",
@@ -407,16 +420,18 @@ private fun SettingsNavigationRow(
                 modifier = Modifier.widthIn(max = 104.dp),
             )
         }
-        Spacer(Modifier.width(12.dp))
-        Icon(
-            imageVector = when {
-                entry.menu == null -> Icons.Outlined.ChevronRight
-                entry.menuExpanded -> Icons.Outlined.KeyboardArrowUp
-                else -> Icons.Outlined.KeyboardArrowDown
-            },
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (entry.showChevron || entry.menu != null) {
+            Spacer(Modifier.width(12.dp))
+            Icon(
+                imageVector = when {
+                    entry.menu == null -> Icons.Outlined.ChevronRight
+                    entry.menuExpanded -> Icons.Outlined.KeyboardArrowUp
+                    else -> Icons.Outlined.KeyboardArrowDown
+                },
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
         entry.menu?.invoke(this, menuOffset)
     }

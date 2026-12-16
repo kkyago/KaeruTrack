@@ -11,6 +11,30 @@ import androidx.core.app.NotificationCompat
 import com.kaeru.app.R
 import androidx.core.net.toUri
 import com.kaeru.app.MainActivity
+import java.util.UUID
+
+object NotificationIntent {
+    const val EXTRA_TRACKING_CODE = "tracking_code"
+    const val EXTRA_TOKEN = "notification_intent_token"
+    private const val PREFS_NAME = "kaeru_prefs"
+    private const val TOKEN_KEY = "notification_intent_token"
+
+    @Synchronized
+    fun token(context: Context): String {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.getString(TOKEN_KEY, null)?.let { return it }
+        val generated = UUID.randomUUID().toString()
+        prefs.edit().putString(TOKEN_KEY, generated).commit()
+        return prefs.getString(TOKEN_KEY, null) ?: generated
+    }
+
+    fun isTrusted(context: Context, intent: Intent?): Boolean {
+        val received = intent?.getStringExtra(EXTRA_TOKEN) ?: return false
+        val expected = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(TOKEN_KEY, null) ?: return false
+        return received == expected
+    }
+}
 
 class NotificationHelper(private val context: Context) {
     private val TRACKING_CHANNEL_ID = "kaerutrack_updates"
@@ -43,7 +67,8 @@ class NotificationHelper(private val context: Context) {
     fun showNotification(trackingName: String, trackingCode: String, newStatus: String) {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("tracking_code", trackingCode)
+            putExtra(NotificationIntent.EXTRA_TRACKING_CODE, trackingCode)
+            putExtra(NotificationIntent.EXTRA_TOKEN, NotificationIntent.token(context))
         }
         val pendingIntent = PendingIntent.getActivity(
             context,

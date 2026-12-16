@@ -45,6 +45,7 @@ import com.kaeru.app.data.utils.GithubRelease
 import com.kaeru.app.data.utils.UpdateManager
 import com.kaeru.app.tracking.TrackingRepository
 import com.kaeru.app.tracking.TrackingViewModel
+import com.kaeru.app.tracking.NotificationIntent
 import com.kaeru.app.tracking.database.AppDatabase
 import com.kaeru.app.ui.screens.*
 import com.kaeru.app.ui.screens.settings.*
@@ -86,6 +87,11 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.RequestPermission()
     ) { _: Boolean -> }
 
+    private fun hasNotificationPermission(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+    }
     private fun askNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
@@ -98,7 +104,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        askNotificationPermission()
         enableEdgeToEdge()
         installSplashScreen()
 
@@ -139,6 +144,17 @@ class MainActivity : ComponentActivity() {
             val sharedPreferences = remember { context.getSharedPreferences("kaeru_prefs", Context.MODE_PRIVATE) }
             var showChangelog by rememberSaveable { mutableStateOf(false) }
             var showBatteryDialog by rememberSaveable { mutableStateOf(false) }
+            var showNotificationPermissionDialog by rememberSaveable { mutableStateOf(false) }
+            val historyList by trackingViewModel.historyList.collectAsState()
+            LaunchedEffect(historyList.isNotEmpty()) {
+                if (historyList.isNotEmpty() &&
+                    !hasNotificationPermission() &&
+                    !sharedPreferences.getBoolean("notification_permission_prompted", false)
+                ) {
+                    sharedPreferences.edit().putBoolean("notification_permission_prompted", true).apply()
+                    showNotificationPermissionDialog = true
+                }
+            }
 
             // Re-runs when the preference changes, so turning automatic checks back on
             // refreshes the badge and release card without an app restart.
@@ -188,6 +204,26 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }
+                    if (showNotificationPermissionDialog) {
+                        AlertDialog(
+                            onDismissRequest = { showNotificationPermissionDialog = false },
+                            title = { Text(stringResource(R.string.notification_permission_title)) },
+                            text = { Text(stringResource(R.string.notification_permission_message)) },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    showNotificationPermissionDialog = false
+                                    askNotificationPermission()
+                                }) {
+                                    Text(stringResource(R.string.notification_permission_enable))
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { showNotificationPermissionDialog = false }) {
+                                    Text(stringResource(R.string.notification_permission_not_now))
+                                }
+                            }
+                        )
+                    }
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
@@ -210,11 +246,12 @@ class MainActivity : ComponentActivity() {
 // rotas
 object Routes {
     const val HOME = "home_screen"
-    const val RESULT = "result_screen/{code}?carrier={carrier}"
+    const val RESULT = "result_screen/{code}?carrier={carrier}&allowSavedCpf={allowSavedCpf}"
     const val SETTINGS = "settings_screen"
     const val APPEARANCE = "appearance_screen"
     const val THEME = "theme_screen"
     const val BACKUP = "backup_screen"
+    const val NOTIFICATIONS = "notifications_screen"
     const val UPDATE = "update_screen"
     const val UPDATE_DETAILS = "update_details_screen"
     const val ABOUT = "about_screen"
@@ -232,12 +269,17 @@ fun KaeruNavGraph(
     var settingsHighlightId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(intentVersion) {
         activity?.intent?.let { intent ->
-            val trackingCode = intent.getStringExtra("tracking_code")
+            val trackingCode = intent.getStringExtra(NotificationIntent.EXTRA_TRACKING_CODE)
             if (!trackingCode.isNullOrBlank()) {
+                // Only a notification created by this app may reuse the CPF saved for a package.
+                val allowSavedCpf = NotificationIntent.isTrusted(context, intent)
                 // Intents can come from any app: never reuse a CPF typed for another lookup.
                 viewModel.clearSessionCpf()
-                navController.navigate("result_screen/$trackingCode?carrier=Auto")
-                intent.removeExtra("tracking_code")
+                navController.navigate(
+                    "result_screen/$trackingCode?carrier=Auto&allowSavedCpf=$allowSavedCpf"
+                )
+                intent.removeExtra(NotificationIntent.EXTRA_TRACKING_CODE)
+                intent.removeExtra(NotificationIntent.EXTRA_TOKEN)
             }
         }
     }
@@ -288,6 +330,10 @@ fun KaeruNavGraph(
                     settingsHighlightId = null
                     navController.navigate(Routes.UPDATE)
                 },
+                onNotificationsClick = {
+                    settingsHighlightId = null
+                    navController.navigate(Routes.NOTIFICATIONS)
+                },
                 onAboutClick = {
                     settingsHighlightId = null
                     navController.navigate(Routes.ABOUT)
@@ -302,6 +348,15 @@ fun KaeruNavGraph(
                         SettingsPage.HOME -> Routes.SETTINGS
                     }
                     navController.navigate(route)
+                }
+            )
+        }
+
+        composable(route = Routes.NOTIFICATIONS) {
+            NotificationsScreen(
+                onBack = {
+                    settingsHighlightId = null
+                    navController.popBackStack()
                 }
             )
         }
@@ -334,14 +389,20 @@ fun KaeruNavGraph(
                 navArgument("carrier") {
                     type = NavType.StringType
                     defaultValue = "Auto"
+                },
+                navArgument("allowSavedCpf") {
+                    type = NavType.BoolType
+                    defaultValue = true
                 })
         ) { backStackEntry ->
             val code = backStackEntry.arguments?.getString("code") ?: ""
             val carrier = backStackEntry.arguments?.getString("carrier") ?: "Auto"
+            val allowSavedCpf = backStackEntry.arguments?.getBoolean("allowSavedCpf") ?: true
 
             ResultScreen(
                 trackingCode = code,
                 carrier = carrier,
+                allowSavedCpf = allowSavedCpf,
                 viewModel = viewModel,
                 onBack = {
                     navController.popBackStack()

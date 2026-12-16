@@ -14,6 +14,8 @@ import com.kaeru.app.ui.screens.settings.KaeruThemeMode
 import com.kaeru.app.ui.theme.KaeruPaletteStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -140,9 +142,9 @@ class TrackingViewModel(
     private val _isAmoled = MutableStateFlow(prefs.getBoolean("is_amoled", false))
     val isAmoled: StateFlow<Boolean> = _isAmoled.asStateFlow()
     private val _paletteStyle = MutableStateFlow(
-        KaeruPaletteStyle.valueOf(
-            prefs.getString("palette_style", KaeruPaletteStyle.TONAL_SPOT.name) ?: KaeruPaletteStyle.TONAL_SPOT.name
-        )
+        prefs.getString("palette_style", null)
+            ?.let { name -> runCatching { KaeruPaletteStyle.valueOf(name) }.getOrNull() }
+            ?: KaeruPaletteStyle.TONAL_SPOT
     )
     val paletteStyle: StateFlow<KaeruPaletteStyle> = _paletteStyle.asStateFlow()
     fun setThemeMode(mode: KaeruThemeMode) {
@@ -199,6 +201,12 @@ class TrackingViewModel(
     fun clearSessionCpf() {
         currentCpf = null
         trackingResult = null
+        trackingError = null
+        showCpfDialog = false
+        showMagalogCpfDialog = false
+        pendingJtCode = ""
+        pendingMagalogCode = ""
+        pendingMagalogCarrier = ""
     }
     var showMagalogCpfDialog by mutableStateOf(false)
     private var pendingMagalogCode by mutableStateOf("")
@@ -268,7 +276,13 @@ class TrackingViewModel(
     }
 
     private var searchJob: Job? = null
-    fun trackPackage(code: String, carrier: String = "Auto", providedCpf: String? = null) {
+    @Volatile private var restoreGeneration = 0
+    fun trackPackage(
+        code: String,
+        carrier: String = "Auto",
+        providedCpf: String? = null,
+        allowSavedCpf: Boolean = true
+    ) {
         searchJob?.cancel()
         trackingError = null
         trackingResult = null
@@ -280,6 +294,8 @@ class TrackingViewModel(
         val cleanCode = code.trim()
 
         val savedItem = historyList.value.find { it.code == cleanCode }
+        val savedCpf = if (allowSavedCpf) savedItem?.cpf else null
+        val restoreGenerationAtStart = restoreGeneration
         val resolvedCarrier = if (carrier == "Auto") savedItem?.carrier ?: "Auto" else carrier
 
         if (resolvedCarrier == "Auto" && !repository.isCarrierSupported(cleanCode)) {
@@ -306,7 +322,7 @@ class TrackingViewModel(
                 currentCpf = providedCpf
             }
             else if (isNumericCode) {
-                val cpfToUse = savedItem?.cpf ?: currentCpf
+                val cpfToUse = savedCpf ?: currentCpf
                 if (cpfToUse.isNullOrEmpty()) {
                     pendingJtCode = cleanCode
                     showCpfDialog = true
@@ -317,7 +333,7 @@ class TrackingViewModel(
                 currentCpf = cpfToUse
             }
             else if (isMagalogManual) {
-                val cpfToUse = savedItem?.cpf ?: currentCpf
+                val cpfToUse = savedCpf ?: currentCpf
                 if (cpfToUse.isNullOrEmpty()) {
                     pendingMagalogCode = cleanCode
                     pendingMagalogCarrier = resolvedCarrier
@@ -367,7 +383,14 @@ class TrackingViewModel(
                     response.carrier =
                         resolvedCarrier
                     trackingResult = response
-                    updateHistoryStatusIfExists(cleanCode, response)
+                    updateHistoryStatusIfExists(
+                        code = cleanCode,
+                        response = response,
+                        expectedSavedAt = savedItem?.savedAt,
+                        expectedUpdatedAt = savedItem?.updatedAt,
+                        expectedRestoreGeneration = restoreGenerationAtStart,
+                        cpfToPersist = resolvedCpf
+                    )
                 } else {
                     if (isNumericCode && providedCpf != null) {
                         trackingError = TrackingError.INVALID_CPF
@@ -519,17 +542,22 @@ class TrackingViewModel(
 
             toRefresh.map { encomenda ->
                 async(Dispatchers.IO) {
+                    val generationAtStart = restoreGeneration
                     try {
                         val response = repository.trackPackage(encomenda.code, forceRefresh = true, carrier = encomenda.carrier, cpf = encomenda.cpf)
-                        val latestEvent = response?.events?.firstOrNull()
-                        if (latestEvent != null) {
-                            val updatedItem = encomenda.copy(
-                                lastStatus = latestEvent.status ?: encomenda.lastStatus,
-                                lastDate = "${latestEvent.date ?: ""} ${latestEvent.time ?: ""}".trim(),
-                                savedAt = System.currentTimeMillis()
+                        if (response != null) {
+                            response.carrier = encomenda.carrier
+                            updateHistoryStatusIfExists(
+                                code = encomenda.code,
+                                response = response,
+                                expectedSavedAt = encomenda.savedAt,
+                                expectedUpdatedAt = encomenda.updatedAt,
+                                expectedRestoreGeneration = generationAtStart,
+                                cpfToPersist = null
                             )
-                            dao.insertTracking(updatedItem)
                         }
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
                     } catch (e: Exception) { e.printStackTrace() }
                 }
             }.awaitAll()
@@ -565,19 +593,43 @@ class TrackingViewModel(
             dao.updateNotificationStatus(code, !currentStatus)
         }
     }
-    private suspend fun updateHistoryStatusIfExists(code: String, response: TrackingResponse) {
-        val savedItem = historyList.value.find { it.code == code } ?: return
+    private suspend fun updateHistoryStatusIfExists(
+        code: String,
+        response: TrackingResponse,
+        expectedSavedAt: Long?,
+        expectedUpdatedAt: Long?,
+        expectedRestoreGeneration: Int,
+        cpfToPersist: String?
+    ) {
+        // Only update packages that were already saved when this lookup started.
+        if (expectedSavedAt == null || expectedUpdatedAt == null) return
+        val currentItem = dao.getTrackingById(code) ?: return
+        // A restore may have replaced this row while the lookup was in flight.
+        if (currentItem.savedAt != expectedSavedAt) return
+        if (currentItem.updatedAt != expectedUpdatedAt) return
+        if (restoreGeneration != expectedRestoreGeneration) return
         val latestEvent = response.events?.firstOrNull() ?: return
         val firstEvent = response.events?.lastOrNull() ?: return
 
-        val updatedItem = savedItem.copy(
-            lastStatus = latestEvent.status ?: savedItem.lastStatus,
-            lastDate = "${latestEvent.date ?: ""} ${latestEvent.time ?: ""}".trim(),
-            firstDate = "${firstEvent.date ?: ""} ${firstEvent.time ?: ""}".trim(),
-            cpf = currentCpf ?: savedItem.cpf,
-            carrier = response.carrier
+        val newLastStatus = latestEvent.status ?: currentItem.lastStatus
+        val newLastDate = "${latestEvent.date ?: ""} ${latestEvent.time ?: ""}".trim()
+        val newFirstDate = "${firstEvent.date ?: ""} ${firstEvent.time ?: ""}".trim()
+        val trackingChanged = newLastStatus != currentItem.lastStatus ||
+            newLastDate != currentItem.lastDate ||
+            newFirstDate != currentItem.firstDate ||
+            response.carrier != currentItem.carrier
+        val newUpdatedAt = if (trackingChanged) System.currentTimeMillis() else currentItem.updatedAt
+        dao.updateTrackingDetailsIfUnchanged(
+            code = code,
+            lastStatus = newLastStatus,
+            lastDate = newLastDate,
+            firstDate = newFirstDate,
+            cpf = cpfToPersist,
+            carrier = response.carrier,
+            updatedAt = newUpdatedAt,
+            expectedSavedAt = expectedSavedAt,
+            expectedUpdatedAt = expectedUpdatedAt
         )
-        dao.insertTracking(updatedItem)
     }
 
     fun openSaveDialog() {
@@ -668,24 +720,46 @@ class TrackingViewModel(
         return jsonParser.encodeToString(backup)
     }
 
-    suspend fun importJsonToDatabase(jsonString: String) {
-        try {
-            val backup = jsonParser.decodeFromString<BackupData>(jsonString)
-
-            userPrefs.saveName(backup.userName)
-            userPrefs.saveBio(backup.userBio)
-
-            val currentPackages = historyList.value
-            currentPackages.forEach { pkg ->
-                dao.deleteTracking(pkg.code)
-            }
-            if (backup.history.isNotEmpty()) {
-                dao.insertAll(backup.history)
-                scheduleTrackingWorker(getApplication<Application>().applicationContext)
-            }
+    suspend fun importJsonToDatabase(jsonString: String): Boolean {
+        val backup = try {
+            jsonParser.decodeFromString<BackupData>(jsonString)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (e: Exception) {
             e.printStackTrace()
+            return false
         }
+
+        try {
+            if (backup.history.isNotEmpty()) {
+                dao.replaceAllTracking(backup.history)
+            } else {
+                dao.deleteAllTracking()
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return false
+        }
+
+        restoreGeneration++
+        // The history is already committed; complete the remaining steps even if the
+        // caller is cancelled so we never report failure for an applied restore.
+        withContext(NonCancellable) {
+            try {
+                userPrefs.saveName(backup.userName)
+                userPrefs.saveBio(backup.userBio)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            try {
+                scheduleTrackingWorker(getApplication<Application>().applicationContext)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        return true
     }
 
     private val _appLanguage = MutableStateFlow(SYSTEM_DEFAULT)
