@@ -100,7 +100,12 @@ class TrackingWorker(
     ): ItemResult {
         return try {
             val response = withTimeoutOrNull(REQUEST_TIMEOUT_MS) {
-                repository.trackPackage(encomenda.code, forceRefresh = true, cpf = encomenda.cpf)
+                repository.trackPackage(
+                    encomenda.code,
+                    forceRefresh = true,
+                    carrier = encomenda.carrier,
+                    cpf = encomenda.cpf
+                )
             } ?: return ItemResult.TransientFailure
 
             val eventoMaisRecente = response.events?.firstOrNull()
@@ -108,29 +113,24 @@ class TrackingWorker(
             val dataHoraNovo = "${eventoMaisRecente?.date ?: ""} ${eventoMaisRecente?.time ?: ""}".trim()
 
             if (statusNovo != null && (statusNovo != encomenda.lastStatus || dataHoraNovo != encomenda.lastDate)) {
-                // A restore may have replaced this row while the request was in flight.
-                val currentItem = dao.getTrackingById(encomenda.code) ?: return ItemResult.Success
-                if (currentItem.savedAt != encomenda.savedAt || currentItem.updatedAt != encomenda.updatedAt) {
-                    return ItemResult.Success
-                }
-
-                val nomeExibicao = if (currentItem.description.isNotBlank() && currentItem.description != "Encomenda Sem Nome") {
-                    currentItem.description
-                } else {
-                    currentItem.code
-                }
-
-                val updatedItem = currentItem.copy(
+                val updatedItem = dao.updateStatusIfUnchangedAndGet(
+                    code = encomenda.code,
                     lastStatus = statusNovo,
                     lastDate = dataHoraNovo,
-                    updatedAt = System.currentTimeMillis()
-                )
+                    updatedAt = System.currentTimeMillis(),
+                    expectedSavedAt = encomenda.savedAt,
+                    expectedUpdatedAt = encomenda.updatedAt
+                ) ?: return ItemResult.Success
 
-                dao.insertTracking(updatedItem)
+                val nomeExibicao = if (updatedItem.description.isNotBlank() && updatedItem.description != "Encomenda Sem Nome") {
+                    updatedItem.description
+                } else {
+                    updatedItem.code
+                }
 
-                if (currentItem.notificationsEnabled) {
+                if (updatedItem.notificationsEnabled) {
                     try {
-                        notificationHelper.showNotification(nomeExibicao, currentItem.code, statusNovo)
+                        notificationHelper.showNotification(nomeExibicao, updatedItem.code, statusNovo)
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }

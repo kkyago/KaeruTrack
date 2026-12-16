@@ -90,6 +90,59 @@ interface TrackingDao {
     suspend fun getCpf(code: String): String?
     @Query("SELECT * FROM tracking_history WHERE code = :code")
     suspend fun getTrackingById(code: String): TrackingEntity?
+
+    @Query(
+        "UPDATE tracking_history SET lastStatus = :lastStatus, lastDate = :lastDate, " +
+            "firstDate = :firstDate, cpf = COALESCE(:cpf, cpf), carrier = :carrier, " +
+            "updatedAt = :updatedAt WHERE code = :code AND savedAt = :expectedSavedAt " +
+            "AND updatedAt = :expectedUpdatedAt"
+    )
+    suspend fun updateTrackingDetailsIfUnchanged(
+        code: String,
+        lastStatus: String,
+        lastDate: String,
+        firstDate: String?,
+        cpf: String?,
+        carrier: String,
+        updatedAt: Long,
+        expectedSavedAt: Long,
+        expectedUpdatedAt: Long
+    ): Int
+
+    @Query(
+        "UPDATE tracking_history SET lastStatus = :lastStatus, lastDate = :lastDate, " +
+            "updatedAt = :updatedAt WHERE code = :code AND savedAt = :expectedSavedAt " +
+            "AND updatedAt = :expectedUpdatedAt"
+    )
+    suspend fun updateStatusIfUnchanged(
+        code: String,
+        lastStatus: String,
+        lastDate: String,
+        updatedAt: Long,
+        expectedSavedAt: Long,
+        expectedUpdatedAt: Long
+    ): Int
+
+    @Transaction
+    suspend fun updateStatusIfUnchangedAndGet(
+        code: String,
+        lastStatus: String,
+        lastDate: String,
+        updatedAt: Long,
+        expectedSavedAt: Long,
+        expectedUpdatedAt: Long
+    ): TrackingEntity? {
+        val affected = updateStatusIfUnchanged(
+            code = code,
+            lastStatus = lastStatus,
+            lastDate = lastDate,
+            updatedAt = updatedAt,
+            expectedSavedAt = expectedSavedAt,
+            expectedUpdatedAt = expectedUpdatedAt
+        )
+        return if (affected == 1) getTrackingById(code) else null
+    }
+
     @Query("UPDATE tracking_history SET notificationsEnabled = :enabled WHERE code = :code")
     suspend fun updateNotificationStatus(code: String, enabled: Boolean)
 }

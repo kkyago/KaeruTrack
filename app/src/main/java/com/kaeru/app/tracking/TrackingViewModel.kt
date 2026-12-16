@@ -14,6 +14,8 @@ import com.kaeru.app.ui.screens.settings.KaeruThemeMode
 import com.kaeru.app.ui.theme.KaeruPaletteStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -387,7 +389,7 @@ class TrackingViewModel(
                         expectedSavedAt = savedItem?.savedAt,
                         expectedUpdatedAt = savedItem?.updatedAt,
                         expectedRestoreGeneration = restoreGenerationAtStart,
-                        cpfToPersist = if (providedCpf != null) currentCpf else null
+                        cpfToPersist = resolvedCpf
                     )
                 } else {
                     if (isNumericCode && providedCpf != null) {
@@ -616,15 +618,18 @@ class TrackingViewModel(
             newLastDate != currentItem.lastDate ||
             newFirstDate != currentItem.firstDate ||
             response.carrier != currentItem.carrier
-        val updatedItem = currentItem.copy(
+        val newUpdatedAt = if (trackingChanged) System.currentTimeMillis() else currentItem.updatedAt
+        dao.updateTrackingDetailsIfUnchanged(
+            code = code,
             lastStatus = newLastStatus,
             lastDate = newLastDate,
             firstDate = newFirstDate,
-            cpf = cpfToPersist ?: currentItem.cpf,
+            cpf = cpfToPersist,
             carrier = response.carrier,
-            updatedAt = if (trackingChanged) System.currentTimeMillis() else currentItem.updatedAt
+            updatedAt = newUpdatedAt,
+            expectedSavedAt = expectedSavedAt,
+            expectedUpdatedAt = expectedUpdatedAt
         )
-        dao.insertTracking(updatedItem)
     }
 
     fun openSaveDialog() {
@@ -716,26 +721,45 @@ class TrackingViewModel(
     }
 
     suspend fun importJsonToDatabase(jsonString: String): Boolean {
-        return try {
-            val backup = jsonParser.decodeFromString<BackupData>(jsonString)
+        val backup = try {
+            jsonParser.decodeFromString<BackupData>(jsonString)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return false
+        }
 
+        try {
             if (backup.history.isNotEmpty()) {
                 dao.replaceAllTracking(backup.history)
             } else {
                 dao.deleteAllTracking()
             }
-            restoreGeneration++
-
-            userPrefs.saveName(backup.userName)
-            userPrefs.saveBio(backup.userBio)
-            scheduleTrackingWorker(getApplication<Application>().applicationContext)
-            true
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (e: Exception) {
             e.printStackTrace()
-            false
+            return false
         }
+
+        restoreGeneration++
+        // The history is already committed; complete the remaining steps even if the
+        // caller is cancelled so we never report failure for an applied restore.
+        withContext(NonCancellable) {
+            try {
+                userPrefs.saveName(backup.userName)
+                userPrefs.saveBio(backup.userBio)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            try {
+                scheduleTrackingWorker(getApplication<Application>().applicationContext)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        return true
     }
 
     private val _appLanguage = MutableStateFlow(SYSTEM_DEFAULT)

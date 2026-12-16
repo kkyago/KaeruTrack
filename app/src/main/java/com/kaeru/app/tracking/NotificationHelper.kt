@@ -19,11 +19,13 @@ object NotificationIntent {
     private const val PREFS_NAME = "kaeru_prefs"
     private const val TOKEN_KEY = "notification_intent_token"
 
+    @Synchronized
     fun token(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return prefs.getString(TOKEN_KEY, null) ?: UUID.randomUUID().toString().also {
-            prefs.edit().putString(TOKEN_KEY, it).apply()
-        }
+        prefs.getString(TOKEN_KEY, null)?.let { return it }
+        val generated = UUID.randomUUID().toString()
+        prefs.edit().putString(TOKEN_KEY, generated).commit()
+        return prefs.getString(TOKEN_KEY, null) ?: generated
     }
 
     fun isTrusted(context: Context, intent: Intent?): Boolean {

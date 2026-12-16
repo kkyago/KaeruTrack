@@ -367,9 +367,20 @@ fun KaeruTabsScreen(
 
                         if (success) {
                             if (existingBackups.size >= 5) {
-                                val deleted = driveHelper.deleteFile(existingBackups.last().id)
-                                if (!deleted) {
+                                val backupsAfterUpload = driveHelper.listBackups()
+                                if (backupsAfterUpload == null) {
                                     android.widget.Toast.makeText(context, backupDeleteError, android.widget.Toast.LENGTH_SHORT).show()
+                                } else {
+                                    val backups = backupsAfterUpload ?: emptyList()
+                                    var remaining = backups
+                                    while (remaining.size > 5) {
+                                        val oldest = remaining.last()
+                                        if (!driveHelper.deleteFile(oldest.id)) {
+                                            android.widget.Toast.makeText(context, backupDeleteError, android.widget.Toast.LENGTH_SHORT).show()
+                                            break
+                                        }
+                                        remaining = remaining.dropLast(1)
+                                    }
                                 }
                             }
                             viewModel.logBackupEvent(

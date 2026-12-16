@@ -84,6 +84,10 @@ Kaeru é grátis e open-source. Doe para apoiar o projeto.
 - Magalog
 
 <div align="center">
+<h1>Atualização e downgrade</h1>
+A versão 8.0.0 usa o banco de dados v7, que versões anteriores do app não conseguem ler. Para voltar a uma versão antiga, exporte um backup na versão nova, reinstale a versão antiga e restaure o backup. Não limpe os dados do app sem antes exportar um backup.
+</div>
+<div align="center">
 <h1>Créditos</h1>
 
 A comunidade de código aberto, ferramentas, bibliotecas e APIs que tornam esse projeto possível.

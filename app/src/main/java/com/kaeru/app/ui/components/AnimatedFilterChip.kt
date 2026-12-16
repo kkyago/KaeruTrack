@@ -36,6 +36,7 @@ fun AnimatedFilterChip(
     val contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
 
     Surface(
+        selected = selected,
         onClick = onClick,
         shape = CircleShape,
         color = containerColor,
