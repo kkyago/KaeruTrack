@@ -15,6 +15,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.jsoup.Jsoup
 import okhttp3.CookieJar
 import java.security.MessageDigest
+import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json
 import java.io.IOException
@@ -248,7 +249,7 @@ class TrackingRepository(private val context: Context) {
                 if (layouts.isNullOrEmpty()) {
                     return@withContext null
                 }
-                val events = mutableListOf<TrackingEvent>()
+                val events = mutableListOf<Pair<LocalDateTime, TrackingEvent>>()
 
                 layouts.forEach { layout ->
                     layout.etapas?.forEach { etapa ->
@@ -260,8 +261,23 @@ class TrackingRepository(private val context: Context) {
                                 status.data ?: ""
                             }
 
+                            val timestamp = runCatching {
+                                val timeParts = status.hora.orEmpty().trim().split(":")
+                                if (dateParts == null || dateParts.size != 3 || timeParts.size < 2) {
+                                    null
+                                } else {
+                                    LocalDateTime.of(
+                                        dateParts[0].toInt(),
+                                        dateParts[1].toInt(),
+                                        dateParts[2].toInt(),
+                                        timeParts[0].toInt(),
+                                        timeParts[1].toInt(),
+                                        timeParts.getOrNull(2)?.toInt() ?: 0
+                                    )
+                                }
+                            }.getOrNull() ?: LocalDateTime.MIN
                             events.add(
-                                TrackingEvent(
+                                timestamp to TrackingEvent(
                                     status = status.statusDescricao ?: "Atualização",
                                     date = formattedDate,
                                     time = status.hora ?: "",
@@ -279,7 +295,7 @@ class TrackingRepository(private val context: Context) {
                 }
                 return@withContext TrackingResponse(
                     tracking_code = code,
-                    events = events.reversed()
+                    events = events.sortedWith(compareByDescending { it.first }).map { it.second }
                 )
 
             } catch (e: Exception) {
